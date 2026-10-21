@@ -42,4 +42,10 @@ W przypadku całkowitej utraty zasięgu GSM/Internetu w trudnym terenie, aplikac
 * **Backend:** Node.js / Go (komunikacja Real-Time przez WebSockets / MQTT).
 * **Baza danych:** PostgreSQL + PostGIS (zaawansowane zapytania przestrzenne i obliczenia geoprzestrzenne
 
-Mobilna aplikacja na android z funkcjami lokalizacji etc etc.
+
+---
+
+## 👥 Zespół Projektowy
+
+* **Krzysztof** ([Krzysztof](https://github.com)) – Architektura systemu, orkiestracja zasobów w terenie, dokumentacja oraz makiety wizualne.
+* **Kolega** ([ShadowXJaw724](https://github.com)) – Repozytorium bazowe, logistyka kodu, rozwój backendu i raportowanie.
