@@ -1,4 +1,4 @@
-package com.example.szukamysie;
+package com.szukajmysie;
 
 import android.os.Bundle;
 

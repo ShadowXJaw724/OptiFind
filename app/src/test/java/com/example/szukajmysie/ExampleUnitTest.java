@@ -1,4 +1,4 @@
-package com.example.szukamysie;
+package com.example.szukajmysie;
 
 import org.junit.Test;
 
