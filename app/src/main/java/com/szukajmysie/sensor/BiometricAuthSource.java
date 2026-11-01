@@ -1,46 +1,77 @@
 package com.szukajmysie.sensor;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+
+import java.util.concurrent.Executor;
+
 /**
- * Czujnik nr 5 – uwierzytelnianie odciskiem palca (biometria).
- * Docelowo korzysta z {@code androidx.biometric.BiometricPrompt}
- * i służy do potwierdzenia tożsamości przy dołączaniu do zespołu.
- * <p>
- * W odróżnieniu od czujników ciągłych nie dostarcza strumienia odczytów,
- * lecz jednorazowy wynik uwierzytelnienia ({@link #authenticate()}).
+ * Czujnik biometryczny (odcisk palca).
  */
 public class BiometricAuthSource implements SensorSource {
 
-    @Override
-    public String getName() { return "Odcisk palca (biometria)"; }
+    private final AppCompatActivity activity;
+    private final Executor executor;
 
-    @Override
-    public boolean isAvailable() {
-        // TODO: BiometricManager.canAuthenticate(...)
-        return true;
+    // Interfejs do przekazania wyniku do naszego okna
+    public interface AuthCallback {
+        void onSuccess();
+        void onError(String error);
+    }
+
+    public BiometricAuthSource(AppCompatActivity activity) {
+        this.activity = activity;
+        this.executor = ContextCompat.getMainExecutor(activity);
     }
 
     @Override
-    public void start() {
-        // Brak nasłuchu ciągłego – uwierzytelnianie na żądanie.
-    }
+    public String getName() { return "Odcisk palca"; }
 
     @Override
-    public void stop() {
-        // Brak nasłuchu ciągłego.
-    }
+    public boolean isAvailable() { return true; }
 
     @Override
-    public SensorReading read() {
-        return SensorReading.empty();
-    }
+    public void start() { }
+
+    @Override
+    public void stop() { }
+
+    @Override
+    public SensorReading read() { return SensorReading.empty(); }
 
     /**
-     * Uruchamia proces uwierzytelnienia biometrycznego.
-     *
-     * @return {@code true}, jeśli użytkownik potwierdził tożsamość
+     * Wyświetla okienko z prośbą o odcisk palca.
      */
-    public boolean authenticate() {
-        // TODO: wyświetlić BiometricPrompt i zwrócić wynik
-        return false;
+    public void authenticate(AuthCallback callback) {
+        BiometricPrompt.PromptInfo promptInfo = new BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Weryfikacja Lidera")
+                .setSubtitle("Przyłóż palec, aby potwierdzić tożsamość")
+                .setNegativeButtonText("Anuluj")
+                .build();
+
+        BiometricPrompt biometricPrompt = new BiometricPrompt(activity, executor,
+                new BiometricPrompt.AuthenticationCallback() {
+                    @Override
+                    public void onAuthenticationError(int errorCode, @NonNull CharSequence errString) {
+                        super.onAuthenticationError(errorCode, errString);
+                        callback.onError(errString.toString());
+                    }
+
+                    @Override
+                    public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                        super.onAuthenticationSucceeded(result);
+                        callback.onSuccess();
+                    }
+
+                    @Override
+                    public void onAuthenticationFailed() {
+                        super.onAuthenticationFailed();
+                        // Palec nie pasuje, można spróbować ponownie
+                    }
+                });
+
+        biometricPrompt.authenticate(promptInfo);
     }
 }
