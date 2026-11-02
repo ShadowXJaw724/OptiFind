@@ -1,0 +1,125 @@
+
+%╔════════════════════════════╗
+%║		Szablon wykonał		  ║
+%║	mgr inż. Dawid Kotlarski  ║
+%║		  06.10.2024		  ║
+%╚════════════════════════════╝
+
+\documentclass[12pt,a4paper]{mwart}
+\usepackage[utf8]{inputenc}
+\usepackage{polski}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{geometry}
+\usepackage{tabularray}
+
+\geometry{legalpaper, margin=1.5cm}
+
+\renewcommand{\arraystretch}{1.2}
+
+\begin{document}
+
+\begin{center}
+	\Huge RAPORT
+\end{center}
+
+\begin{table}[h!]
+	\centering
+	\begin{tblr}{
+			width = \linewidth,
+			colspec = {Q[156]Q[156]Q[156]Q[156]Q[156]Q[156]},
+			row{1} = {c},
+			column{4} = {c},
+			column{6} = {c},
+			cell{1}{1} = {c=6}{0.936\linewidth},
+			cell{2}{2} = {c=5}{0.803\linewidth},
+			cell{3}{2} = {c=5}{0.803\linewidth},
+			cell{4}{2} = {c},
+			cell{5}{2} = {c=5}{0.803\linewidth},
+			hline{1,6} = {1}{-}{leftpos = 1, rightpos = 1},
+			hline{1,6} = {2}{-}{leftpos = 1, rightpos = 1},
+			hline{2,2} = {1}{-}{leftpos = 1, rightpos = 1},
+			hline{2,2} = {2}{-}{leftpos = 1, rightpos = 1},
+			vline{1,1} = {1}{-}{abovepos = 1, belowpos = 1},
+			vline{1,1} = {2}{-}{abovepos = 1, belowpos = 1},
+			vline{7,1} = {1}{-}{abovepos = 1, belowpos = 1},
+			vline{7,1} = {2}{-}{abovepos = 1, belowpos = 1},
+			hlines,
+			vlines,
+		}
+		{AKADEMIA NAUK STOSOWANYCH W NOWYM SĄCZU\\Wydział Nauk Inżynieryjnych, Katedra informatyki} &  &  &  &  &  \\
+		Przedmiot:  & Programowanie urządzeń mobilnych – projekt, mgr inż. Dawid Kotlarski          &  &  &  &  \\
+		Temat:      & Aplikacja "Szukajmy się" – system wspomagający koordynację zespołu w terenie (geolokalizacja, biometria, zarządzanie zasobami).                                                        &  &  &  &  \\
+		Grupa:      & IS-2(s)P2 & Nr raportu: 03 & 1 & Data: & 08.10.2023 \\
+		Osoby:      & Krzysztof Zdzieszyński, Kacper Twaróg                                            &  &  &  &
+	\end{tblr}
+\end{table}
+
+
+\section{Wykonane zadania}
+
+Zgodnie z pierwotnymi założeniami projektowymi, aplikacja została rozszerzona o nowe, nieprzewidziane wcześniej funkcjonalności. Zrealizowane prace obejmują:
+\begin{itemize}
+    \item Utworzenie szkieletu projektu w Android Studio (Java, Gradle) oraz implementację dostarczonych klas modelu domeny (Uczestnik, Zespół, Polecenia) i uzupełnienie metod w formie \texttt{TODO}.
+    \item Wdrożenie modułu biometrii z wykorzystaniem systemowego API \texttt{BiometricPrompt}. Uczestnik-założyciel może zweryfikować swoją tożsamość za pomocą odcisku palca, co pozwala mu objąć rolę Lidera/Dowódcy.
+    \item Pomyślne uruchomienie i przetestowanie interfejsu aplikacji na wirtualnym urządzeniu (Emulator Google Pixel 8, API 37). Weryfikacja tożsamości działa poprawnie.
+\end{itemize}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.4\textwidth]{Powitanie_potwierdzenie_dowódca.png}
+    \caption{Ekran aplikacji po pomyślnej weryfikacji biometrycznej}
+    \label{fig:zrzut}
+\end{figure}
+
+\section{Niewykonane zadania}
+
+Ze względu na etapowe wdrażanie architektury, część funkcjonalności pozostała na etapie szkieletu (interfejsów i metod \texttt{TODO}). Do zrealizowania w kolejnych krokach pozostają:
+\begin{itemize}
+    \item Implementacja trwałej bazy danych lub repozytorium w pamięci (\texttt{ParticipantRepository}) do zapamiętywania stanu zespołu.
+    \item Podłączenie rzeczywistych czujników urządzenia: modułu GPS (\texttt{GpsSource}), odczytu poziomu baterii (\texttt{BatterySource}) oraz siły sygnału sieci (\texttt{NetworkSignalSource}).
+    \item Wdrożenie modułu mapy (\texttt{MapPresenter}) oraz mechanizmu synchronizacji danych między urządzeniami przez sieć WiFi (\texttt{SyncService}).
+    \item Zaimplementowanie pełnej logiki przekazywania dowodzenia (zmiana ról) po ponownej weryfikacji biometrycznej.
+\end{itemize}
+
+\section{Napotkane problemy}
+
+Podczas prac napotkano następujące trudności techniczne:
+\begin{itemize}
+    \item \textbf{Problemy z konfiguracją środowiska:} Wystąpiły trudności z synchronizacją Gradle oraz błędami generowania klasy \texttt{R} po zmianie domyślnej nazwy pakietu projektu.
+    \item \textbf{Ograniczenia emulatora w testowaniu biometrii:} Wirtualne urządzenie nie posiadało fizycznego czujnika odcisku palca. Aby przetestować moduł, konieczne było ustawienie blokady ekranu (PIN: 1111) oraz symulacja zdarzenia dotknięcia czujnika z poziomu konsoli za pomocą narzędzia ADB, za pomocą komend:
+    \begin{verbatim}
+    adb shell locksettings set-pin 1111
+    adb emu finger touch 1
+    \end{verbatim}
+    \item \textbf{Niestabilność emulatora:} Podczas instalacji aplikacji wystąpił błąd "Broken pipe", który został rozwiązany poprzez wymuszenie zimnego rozruchu (Cold Boot) urządzenia wirtualnego.
+\end{itemize}
+
+\section{Zadania na kolejny tydzień}
+
+\begin{itemize}
+    \item Implementacja klasy \texttt{InMemoryParticipantRepository} w celu przechowywania danych uczestników w pamięci aplikacji.
+    \item Podłączenie logiki \texttt{TeamManager} do interfejsu użytkownika – umożliwienie Liderowi utworzenia zespołu i wyświetlenie listy uczestników na osobnym ekranie.
+    \item Rozpoczęcie prac nad integracją modułu lokalizacji (GPS) oraz implementacja uprawnień systemowych (Permissions) niezbędnych do jego działania.
+\end{itemize}
+
+\section{Stan dokumentacji projektowej}
+
+\begin{itemize}
+    \item Zaktualizowano plik \texttt{README.md} w repozytorium GitHub o opis architektury projektu, instrukcję uruchomienia oraz listę zrealizowanych funkcji.
+    \item Wypchnięto aktualny stan kodu na dedykowany branch deweloperski (\texttt{mobile\_project\_krzysztof}) w repozytorium projektu.
+    \item Przygotowano zrzuty ekranu z działającej aplikacji (ekran startowy i potwierdzenie weryfikacji Lidera), które stanowią załącznik do niniejszego raportu.
+\end{itemize}
+\section*{Załącznik: Repozytorium GitHub}
+Poniżej przedstawiono zrzut ekranu z repozytorium projektu, potwierdzający regularne wprowadzanie zmian na dedykowanym branchu deweloperskim.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.8\textwidth]{github.png}
+    \caption{Widok historii commitów na branchu \texttt{mobile\_project\_krzysztof}}
+\end{figure}
+\end{document}
