@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1793612211.68848 "C:/Users/HP/AndroidStudioProjects/SzukamySie/Raporty/Raport_03/raport_03.tex" "out/raport_03.pdf" "raport_03" 1793612214.01667 2
-  "C:/Users/HP/AndroidStudioProjects/SzukamySie/Raporty/Raport_03/raport_03.tex" 1793612209 6634 58619bfabdde37aad9074dffe929c784 ""
+["pdflatex"] 1793613169.20149 "C:/Users/HP/AndroidStudioProjects/SzukamySie/Raporty/Raport_03/raport_03.tex" "out/raport_03.pdf" "raport_03" 1793613173.76188 0
+  "C:/Users/HP/AndroidStudioProjects/SzukamySie/Raporty/Raport_03/raport_03.tex" 1793613165 6636 6aaea84e03976a5d389b9a9e41033b70 ""
   "C:/Users/HP/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1793611741 88151 953514de19d321af23e264caf079ca55 ""
   "C:/Users/HP/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1200.pk" 1771931387 31952 1314a82432645039b294d504b590fae4 ""
   "C:/Users/HP/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/ecbx1440.pk" 1771931389 40136 5d6723a41163d7116c04975c243776e5 ""
@@ -71,10 +71,9 @@
   "C:/Users/HP/AppData/Local/Programs/MiKTeX/tex/latex/tabularray/tabularray.sty" 1766750256 301639 61a43d2a0c705928a6bb3abe6086b58c ""
   "C:/Users/HP/AppData/Local/Programs/MiKTeX/tex/latex/tools/array.sty" 1780057721 17611 1fdd60d12fed6aebd140f4d060571642 ""
   "Powitanie_potwierdzenie_dowódca.png" 1793558334 47793 13e13485e181824bed4c4f897e158f19 ""
-  "github.png" 0 -1 0 ""
-  "out/github.png" 0 -1 0 ""
-  "out/raport_03.aux" 1793612213 1155 aff883cd5495c43d9198ac2c028a86c3 "pdflatex"
-  "raport_03.tex" 1793612209 6634 58619bfabdde37aad9074dffe929c784 ""
+  "github_1.jpg" 1793613016 97599 63df67afa8090fc53b4eb31f0f3fa8bd ""
+  "out/raport_03.aux" 1793613173 1155 aff883cd5495c43d9198ac2c028a86c3 "pdflatex"
+  "raport_03.tex" 1793613165 6636 6aaea84e03976a5d389b9a9e41033b70 ""
   (generated)
   "out/raport_03.aux"
   "out/raport_03.log"

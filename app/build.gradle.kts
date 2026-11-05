@@ -9,7 +9,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.szukamysie"
+        applicationId = "com.szukajmysie"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
