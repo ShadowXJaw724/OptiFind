@@ -1,0 +1,56 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- O: Base positioning ring -->
+    <path
+        android:pathData="M54,22 C71.673,22 86,36.327 86,54 C86,71.673 71.673,86 54,86 C36.327,86 22,71.673 22,54 C22,36.327 36.327,22 54,22 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"/>
+
+    <!-- F: Centered, scaled to cross O, rotated -25 deg -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-25">
+
+        <!-- Background cutout gap under F -->
+        <path
+            android:pathData="M38,84 V24 H78 M38,54 H68"
+            android:fillColor="#00000000"
+            android:strokeColor="#0D47A1"
+            android:strokeWidth="11"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+
+        <!-- Main F stroke (passes OVER O at top-left and top-right) -->
+        <path
+            android:pathData="M38,84 V24 H78 M38,54 H68"
+            android:fillColor="#00000000"
+            android:strokeColor="#55D6FF"
+            android:strokeWidth="6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"/>
+    </group>
+
+    <!-- Overweave: Bottom arc of O passes OVER F for a 3D interlock -->
+    <!-- Cutout gap in F stroke -->
+    <path
+        android:pathData="M 62,85 C 40,88 22,72 22,48"
+        android:fillColor="#00000000"
+        android:strokeColor="#0D47A1"
+        android:strokeWidth="11"
+        android:strokeLineCap="round"/>
+
+    <!-- Ring stroke overlay -->
+    <path
+        android:pathData="M 62,85 C 40,88 22,72 22,48"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"/>
+
+</vector>

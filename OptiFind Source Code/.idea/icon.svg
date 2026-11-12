@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+
+    <!-- O: Base positioning ring -->
+    <path d="M54,22 C71.673,22 86,36.327 86,54 C86,71.673 71.673,86 54,86 C36.327,86 22,71.673 22,54 C22,36.327 36.327,22 54,22 Z" fill="none" stroke="#FFFFFF" stroke-width="6" />
+
+    <!-- F: Centered, scaled to cross O, rotated -25 deg -->
+    <g transform="rotate(-25, 54, 54)">
+
+        <!-- Background cutout gap under F -->
+        <path d="M38,84 V24 H78 M38,54 H68" fill="none" stroke="#0D47A1" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+
+        <!-- Main F stroke (passes OVER O at top-left and top-right) -->
+        <path d="M38,84 V24 H78 M38,54 H68" fill="none" stroke="#55D6FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    <!-- Overweave: Bottom arc of O passes OVER F for a 3D interlock -->
+    <!-- Cutout gap in F stroke -->
+    <path d="M 62,85 C 40,88 22,72 22,48" fill="none" stroke="#0D47A1" stroke-width="11" stroke-linecap="round" />
+
+    <!-- Ring stroke overlay -->
+    <path d="M 62,85 C 40,88 22,72 22,48" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" />
+
+</svg>

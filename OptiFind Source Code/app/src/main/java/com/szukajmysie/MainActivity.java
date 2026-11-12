@@ -1,0 +1,201 @@
+package com.szukajmysie;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationManager;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.szukajmysie.data.InMemoryParticipantRepository;
+import com.szukajmysie.data.ParticipantRepository;
+import com.szukajmysie.model.Participant;
+import com.szukajmysie.model.Role;
+import com.szukajmysie.model.Team;
+import com.szukajmysie.sensor.BiometricAuthSource;
+import com.szukajmysie.service.TeamManager;
+
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
+public class MainActivity extends AppCompatActivity {
+
+    private static final int LOCATION_PERMISSION_REQUEST_CODE = 101;
+
+    private TextView tvUserName;
+    private TextView tvStatus;
+    private TextView tvGpsStatus;
+    private TextView tvGpsLat;
+    private TextView tvGpsLon;
+    private TextView tvGpsAltitude;
+    private TextView tvGpsAccuracy;
+    private TextView tvGpsTime;
+    private LinearLayout layoutGpsDetails;
+
+    private Button btnScan;
+    private Button btnCreateTeam;
+    private Button btnGetLocation;
+
+    private Participant currentUser;
+    private TeamManager teamManager;
+    private Team currentTeam;
+    private ParticipantRepository repository;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        tvUserName = findViewById(R.id.tvUserName);
+        tvStatus = findViewById(R.id.tvStatus);
+        tvGpsStatus = findViewById(R.id.tvGpsStatus);
+        tvGpsLat = findViewById(R.id.tvGpsLat);
+        tvGpsLon = findViewById(R.id.tvGpsLon);
+        tvGpsAltitude = findViewById(R.id.tvGpsAltitude);
+        tvGpsAccuracy = findViewById(R.id.tvGpsAccuracy);
+        tvGpsTime = findViewById(R.id.tvGpsTime);
+        layoutGpsDetails = findViewById(R.id.layoutGpsDetails);
+
+        btnScan = findViewById(R.id.btnScan);
+        btnCreateTeam = findViewById(R.id.btnCreateTeam);
+        btnGetLocation = findViewById(R.id.btnGetLocation);
+
+        teamManager = new TeamManager();
+        repository = new InMemoryParticipantRepository();
+        currentUser = new Participant("user_1", "Jan Kowalski");
+
+        tvUserName.setText(currentUser.getName());
+        updateUserRoleUI();
+
+        btnCreateTeam.setEnabled(false);
+
+        BiometricAuthSource biometric = new BiometricAuthSource(this);
+
+        btnScan.setOnClickListener(v -> biometric.authenticate(new BiometricAuthSource.AuthCallback() {
+            @Override
+            public void onSuccess() {
+                currentUser.setRole(Role.DOWODCA);
+                updateUserRoleUI();
+                btnCreateTeam.setEnabled(true);
+                Toast.makeText(MainActivity.this, "Uwierzytelniono pomyślnie!", Toast.LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onError(String error) {
+                Toast.makeText(MainActivity.this, "Błąd biometrii: " + error, Toast.LENGTH_SHORT).show();
+            }
+        }));
+
+        btnGetLocation.setOnClickListener(v -> fetchLocation());
+
+        btnCreateTeam.setOnClickListener(v -> {
+            if (currentUser.getRole() == Role.DOWODCA) {
+                currentTeam = teamManager.createTeam("Zespół Ratunkowy", currentUser);
+                repository.save(currentUser);
+
+                Toast.makeText(MainActivity.this, "Zespół utworzony!", Toast.LENGTH_LONG).show();
+                updateUserRoleUI();
+                btnCreateTeam.setEnabled(false);
+
+                Intent intent = new Intent(MainActivity.this, TeamListActivity.class);
+                startActivity(intent);
+            }
+        });
+    }
+
+    private void updateUserRoleUI() {
+        if (currentTeam != null) {
+            tvStatus.setText("LIDER ZESPOŁU (" + currentTeam.getName() + ")");
+            tvStatus.setTextColor(ContextCompat.getColor(this, R.color.status_team_leader));
+        } else if (currentUser.getRole() == Role.DOWODCA) {
+            tvStatus.setText("LIDER (Dowódca)");
+            tvStatus.setTextColor(ContextCompat.getColor(this, R.color.status_leader));
+        } else {
+            tvStatus.setText("Zwykły Uczestnik");
+            tvStatus.setTextColor(ContextCompat.getColor(this, R.color.status_participant));
+        }
+    }
+
+    private void fetchLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                    LOCATION_PERMISSION_REQUEST_CODE);
+            return;
+        }
+
+        LocationManager locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
+        if (locationManager == null) {
+            Toast.makeText(this, "Usługa lokalizacji jest niedostępna.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Location location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+        if (location == null) {
+            location = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER);
+        }
+
+        if (location != null) {
+            displayLocationDetails(location);
+            Toast.makeText(this, "Lokalizacja pobrana pomyślnie!", Toast.LENGTH_SHORT).show();
+        } else {
+            tvGpsStatus.setText("Brak sygnału GPS. Upewnij się, że lokalizacja w telefonie jest włączona.");
+            tvGpsStatus.setVisibility(View.VISIBLE);
+            Toast.makeText(this, "Brak zapisanego sygnału GPS. Spróbuj za chwilę...", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void displayLocationDetails(Location location) {
+        double lat = location.getLatitude();
+        double lon = location.getLongitude();
+
+        String latDirection = lat >= 0 ? "N" : "S";
+        String lonDirection = lon >= 0 ? "E" : "W";
+
+        tvGpsLat.setText(String.format(Locale.getDefault(), "%.6f° %s", Math.abs(lat), latDirection));
+        tvGpsLon.setText(String.format(Locale.getDefault(), "%.6f° %s", Math.abs(lon), lonDirection));
+
+        if (location.hasAltitude()) {
+            tvGpsAltitude.setText(String.format(Locale.getDefault(), "%.1f m n.p.m.", location.getAltitude()));
+        } else {
+            tvGpsAltitude.setText("Brak danych");
+        }
+
+        if (location.hasAccuracy()) {
+            tvGpsAccuracy.setText(String.format(Locale.getDefault(), "± %.1f m (%s)", location.getAccuracy(), location.getProvider()));
+        } else {
+            tvGpsAccuracy.setText("Niedostępna (" + location.getProvider() + ")");
+        }
+
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:ss (dd.MM.yyyy)", Locale.getDefault());
+        String timeStr = sdf.format(new Date(location.getTime()));
+        tvGpsTime.setText(timeStr);
+
+        tvGpsStatus.setVisibility(View.GONE);
+        layoutGpsDetails.setVisibility(View.VISIBLE);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                fetchLocation();
+            } else {
+                Toast.makeText(this, "Wymagane uprawnienie do pobrania lokalizacji GPS.", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+}
