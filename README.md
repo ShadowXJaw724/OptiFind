@@ -1,51 +1,32 @@
-# MobileProgramming_GeolocationApp
+![OptiFine Logo](https://i.ibb.co/C3RLmCbD/Opti-Fine-Logo.png)
 
-# Szukajmy się – System Dynamicznej Koordynacji i Zarządzania Zasobami w Terenie
+# OptiFine — Aplikacja do śledzenia oparta na GPS
 
-![Szukajmy się - Ekosystem Terenowy](assets/prezentacja/kokpit_terenowy.png)
+OptiFind to aplikacja wykorzystująca technologię GPS, oparta na koncepcji systemu klasy **RITM (Real-Time Dynamic Resource & Incident Management)**. Jej głównym założeniem jest zapewnienie zespołom ratunkowym oraz grupom działającym na obszarach oddalonych od infrastruktury komunikacyjnej możliwości sprawnej komunikacji i koordynacji działań. System ma wykorzystywać lokalizację GPS oraz technologie komunikacyjne niezależne od tradycyjnego dostępu do sieci komórkowej i Internetu.
 
-## O projekcie
+## Główne założenia OptiFind
 
-**Szukajmy się** to innowacyjny system klasy **RITM (Real-Time Dynamic Resource & Incident Management)**, zaprojektowany z myślą o efektywnej orkiestracji ludzi, sprzętu oraz unikalnych kompetencji w zmiennych i nieprzewidywalnych warunkach terenowych.
+Aplikacja ma umożliwiać zarówno pojedynczym użytkownikom, jak i całym zespołom komunikację z innymi uczestnikami, na przykład w sytuacjach awaryjnych lub podczas codziennych działań, bez konieczności korzystania z bezpośredniego połączenia internetowego.
 
-Aplikacja rezygnuje z tradycyjnego podejścia, w którym użytkownik jest jedynie punktem GPS na mapie. W naszym systemie każdy uczestnik staje się **„Aktywnym Węzłem” (Node)** opisanym przez trzy dynamiczne warstwy danych:
+Użytkownicy będą mogli określić swoją rolę w systemie oraz uzupełnić informacje o sobie, takie jak posiadane umiejętności czy dostępne wyposażenie. Dane te będą wykorzystywane do organizowania współpracy pomiędzy uczestnikami. Aplikacja ma również umożliwiać nawiązywanie kontaktu z innymi użytkownikami oraz udostępnianie im swojej lokalizacji w różnych sytuacjach.
 
-![Trzy Filary Węzła](assets/prezentacja/wezel_profil.png)
+## Kluczowe funkcjonalności
 
-1. **Lokalizacja (Gdzie jest?):** Śledzenie pozycji w czasie rzeczywistym z optymalizacją zużycia energii i analizą wektorów ruchu.
-2. **Inwentarz (Co posiada?):** Płynne zarządzanie ekwipunkiem (np. apteczki, liny, narzędzia, defibrylatory) z możliwością transakcyjnego przekazywania przedmiotów w terenie za pomocą kodów QR/NFC.
-3. **Kompetencje (Co potrafi?):** Mapa twardych i miękkich umiejętności (np. pierwsza pomoc, uprawnienia wysokościowe, znajomość języków obcych, survival).
+### 1. Inteligentne przydzielanie zadań (Proximity & Skill Dispatcher)
 
----
+System ma umożliwiać przydzielanie zadań na podstawie lokalizacji uczestników, ich umiejętności oraz dostępnego wyposażenia. Przykładowo, osoba posiadająca apteczkę mogłaby zostać poproszona o przekazanie jej uczestnikowi z kwalifikacjami medycznymi znajdującemu się bliżej poszkodowanego.
 
-## Kluczowe Funkcjonalności
+### 2. Dynamiczny punkt zbiórki (Dynamic Meeting Point)
 
-### 1. Inteligentne Zadaniowanie Kontekstowe (Proximity & Skill Dispatcher)
+Mechanizm wyznaczania optymalnego miejsca zbiórki, uwzględniający nie tylko położenie uczestników, ale również dostępność tras, ukształtowanie terenu i szacowany czas dotarcia. W przyszłości możliwa jest również integracja z urządzeniami typu smartwatch.
 
-W przypadku wystąpienia incydentu lub potrzeby, system automatycznie analizuje sytuację i dopasowuje optymalny zasób ludzki na podstawie odległości, posiadanych narzędzi oraz kwalifikacji. Potrafi generować mikro-zadania łączone (np. nakazanie osobie A przekazanie apteczki osobie B, która posiada umiejętności medyczne i znajduje się bliżej poszkodowanego).
+### 3. Komunikacja w sieci kratowej (Tactical Mesh Network)
 
-### 2. Dynamiczny Punkt Spotkań (Dynamic Meeting Point)
+Możliwość wymiany danych pomiędzy urządzeniami bez dostępu do Internetu lub sieci komórkowej. Planowane jest wykorzystanie technologii Bluetooth Low Energy (BLE) oraz Wi-Fi Direct, umożliwiających bezpośrednią komunikację i przekazywanie informacji pomiędzy uczestnikami sieci.
 
-Algorytm wyznaczający optymalne miejsce zbiórki nie na podstawie prostego środka geometrycznego, ale uwzględniający ukształtowanie terenu, stopień zmęczenia uczestników (integracja ze smartwatchami) oraz czas dotarcia.
+## Proponowany stos technologiczny
 
-### 3. Taktyczna Sieć Kratowa (Tactical Mesh Network)
-
-W przypadku całkowitej utraty zasięgu GSM/Internetu w trudnym terenie, aplikacja automatycznie przełącza się w tryb offline, wykorzystując moduły Bluetooth Low Energy (BLE) oraz Wi-Fi Direct do budowania rozproszonej sieci p2p. Dane o pozycjach i zasobach krążą między urządzeniami skokowo.
-
-![Interfejs Taktycznej Sieci Mesh](assets/ekrany_aplikacji/mesh_app_mockup.png)
-
----
-
-## Stos Technologiczny (Sugerowany Tech Stack)
-
-* **Aplikacja mobilna:** Java / Kotlin Multiplatform (wsparcie dla natywnych procesów lokalizacji w tle oraz BLE/NFC).
-* **Backend:** Node.js / Go (komunikacja Real-Time przez WebSockets / MQTT).
-* **Baza danych:** PostgreSQL + PostGIS (zaawansowane zapytania przestrzenne i obliczenia geoprzestrzenne
-
-
----
-
-## 👥 Zespół Projektowy
-
-* **Krzysztof** ([Krzysztof](https://github.com)) – Architektura systemu, orkiestracja zasobów w terenie, dokumentacja oraz makiety wizualne.
-* **Kolega** ([ShadowXJaw724](https://github.com)) – Repozytorium bazowe, logistyka kodu, rozwój backendu i raportowanie.
+- **Aplikacja mobilna:** Java / Kotlin, z możliwością wykorzystania Kotlin Multiplatform.
+- **Backend:** Node.js lub Go – obsługa komunikacji i synchronizacji danych.
+- **Komunikacja:** WebSockets / MQTT – wymiana danych w czasie rzeczywistym.
+- **Baza danych:** PostgreSQL + PostGIS – przechowywanie danych i wykonywanie operacji geoprzestrzennych.
