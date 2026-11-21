@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class InMemoryParticipantRepository implements ParticipantRepository {
 
-    private final Map<String, Participant> participants = new HashMap<>();
+    private static final Map<String, Participant> participants = new HashMap<>();
 
     @Override
     public void save(Participant participant) {

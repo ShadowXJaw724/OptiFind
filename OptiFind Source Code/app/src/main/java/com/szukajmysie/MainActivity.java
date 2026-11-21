@@ -14,6 +14,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import android.content.res.Configuration;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
@@ -46,6 +48,8 @@ public class MainActivity extends AppCompatActivity {
     private Button btnScan;
     private Button btnCreateTeam;
     private Button btnGetLocation;
+    private Button btnOpenMap;
+    private Button btnToggleTheme;
 
     private Participant currentUser;
     private TeamManager teamManager;
@@ -70,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
         btnScan = findViewById(R.id.btnScan);
         btnCreateTeam = findViewById(R.id.btnCreateTeam);
         btnGetLocation = findViewById(R.id.btnGetLocation);
+        btnOpenMap = findViewById(R.id.btnOpenMap);
+        btnToggleTheme = findViewById(R.id.btnToggleTheme);
 
         teamManager = new TeamManager();
         repository = new InMemoryParticipantRepository();
@@ -112,6 +118,66 @@ public class MainActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+
+        btnOpenMap.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, MapActivity.class);
+            startActivity(intent);
+        });
+
+        btnToggleTheme = findViewById(R.id.btnToggleTheme);
+        if (btnToggleTheme != null) {
+            btnToggleTheme.setOnClickListener(v -> {
+                int currentNightMode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+                if (currentNightMode == Configuration.UI_MODE_NIGHT_YES) {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+                } else {
+                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+                }
+            });
+        }
+
+        if (savedInstanceState != null) {
+            Role savedRole = (Role) savedInstanceState.getSerializable("user_role");
+            if (savedRole != null) {
+                currentUser.setRole(savedRole);
+                btnCreateTeam.setEnabled(savedRole == Role.DOWODCA);
+            }
+            String savedTeamName = savedInstanceState.getString("team_name");
+            if (savedTeamName != null) {
+                currentTeam = teamManager.createTeam(savedTeamName, currentUser);
+                btnCreateTeam.setEnabled(false);
+            }
+            updateUserRoleUI();
+
+            if (savedInstanceState.getBoolean("gps_has_data", false)) {
+                tvGpsLat.setText(savedInstanceState.getString("gps_lat", "---"));
+                tvGpsLon.setText(savedInstanceState.getString("gps_lon", "---"));
+                tvGpsAltitude.setText(savedInstanceState.getString("gps_altitude", "---"));
+                tvGpsAccuracy.setText(savedInstanceState.getString("gps_accuracy", "---"));
+                tvGpsTime.setText(savedInstanceState.getString("gps_time", "---"));
+                tvGpsStatus.setVisibility(View.GONE);
+                layoutGpsDetails.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (currentUser != null) {
+            outState.putSerializable("user_role", currentUser.getRole());
+        }
+        if (currentTeam != null) {
+            outState.putString("team_name", currentTeam.getName());
+        }
+        if (layoutGpsDetails != null && layoutGpsDetails.getVisibility() == View.VISIBLE) {
+            outState.putBoolean("gps_has_data", true);
+            outState.putString("gps_lat", tvGpsLat.getText().toString());
+            outState.putString("gps_lon", tvGpsLon.getText().toString());
+            outState.putString("gps_altitude", tvGpsAltitude.getText().toString());
+            outState.putString("gps_accuracy", tvGpsAccuracy.getText().toString());
+            outState.putString("gps_time", tvGpsTime.getText().toString());
+        }
     }
 
     private void updateUserRoleUI() {

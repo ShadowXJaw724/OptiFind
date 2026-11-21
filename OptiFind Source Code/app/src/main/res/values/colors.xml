@@ -13,8 +13,8 @@
     <color name="background_light">#F5F7FA</color>
     <color name="surface_card">#FFFFFF</color>
     <color name="text_primary">#1A1C1E</color>
-    <color name="text_secondary">#74777F</color>
-    <color name="status_participant">#757575</color>
-    <color name="status_leader">#2E7D32</color>
-    <color name="status_team_leader">#1565C0</color>
+    <color name="text_secondary">#37474F</color>
+    <color name="status_participant">#424242</color>
+    <color name="status_leader">#1B5E20</color>
+    <color name="status_team_leader">#0D47A1</color>
 </resources>

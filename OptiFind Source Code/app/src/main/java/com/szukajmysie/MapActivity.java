@@ -1,0 +1,142 @@
+package com.szukajmysie;
+
+import android.os.Bundle;
+import android.widget.Button;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.szukajmysie.data.InMemoryParticipantRepository;
+import com.szukajmysie.data.ParticipantRepository;
+import com.szukajmysie.model.GeoPosition;
+import com.szukajmysie.model.Participant;
+import com.szukajmysie.model.Role;
+import com.szukajmysie.service.LocationService;
+
+import org.osmdroid.api.IMapController;
+import org.osmdroid.config.Configuration;
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.util.GeoPoint;
+import org.osmdroid.views.MapView;
+import org.osmdroid.views.overlay.Marker;
+
+import java.util.List;
+import java.util.Locale;
+
+public class MapActivity extends AppCompatActivity {
+
+    private MapView osmMapView;
+    private TextView tvMapStatus;
+    private Button btnRefreshMap;
+
+    private LocationService locationService;
+    private ParticipantRepository participantRepository;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        Configuration.getInstance().load(getApplicationContext(), getPreferences(MODE_PRIVATE));
+
+        setContentView(R.layout.activity_map);
+
+        setTitle("Mapa Operacyjna - OptiFind");
+
+        osmMapView = findViewById(R.id.osmMapView);
+        tvMapStatus = findViewById(R.id.tvMapStatus);
+        btnRefreshMap = findViewById(R.id.btnRefreshMap);
+
+        // Konfiguracja wydajnej mapy OSM
+        osmMapView.setTileSource(TileSourceFactory.MAPNIK);
+        osmMapView.setMultiTouchControls(true); // Obsługa multi-touch, gestów zoomu oraz touchpada / kółka myszy
+
+        IMapController mapController = osmMapView.getController();
+        mapController.setZoom(15.0);
+        GeoPoint startPoint = new GeoPoint(52.2297, 21.0122);
+        mapController.setCenter(startPoint);
+
+        locationService = new LocationService(this);
+        participantRepository = new InMemoryParticipantRepository();
+
+        // Przykładowi uczestnicy z wyraźnym pinem lidera / aktualnego urządzenia
+        Participant p1 = new Participant("1", "Jan Kowalski");
+        p1.setRole(Role.DOWODCA);
+        p1.setBatteryLevel(90);
+        p1.setPosition(new GeoPosition(52.2297, 21.0122, System.currentTimeMillis()));
+
+        Participant p2 = new Participant("2", "Anna Nowak");
+        p2.setRole(Role.ZASTEPCA);
+        p2.setBatteryLevel(85);
+        p2.setPosition(new GeoPosition(52.2317, 21.0152, System.currentTimeMillis()));
+
+        Participant p3 = new Participant("3", "Piotr Wiśniewski");
+        p3.setRole(Role.UCZESTNIK);
+        p3.setBatteryLevel(75);
+        p3.setPosition(new GeoPosition(52.2260, 21.0080, System.currentTimeMillis()));
+
+        participantRepository.save(p1);
+        participantRepository.save(p2);
+        participantRepository.save(p3);
+
+        loadParticipantsOnMap();
+
+        locationService.setPositionListener(position -> {
+            tvMapStatus.setText(String.format(Locale.getDefault(), "GPS: %.4f, %.4f", position.getLatitude(), position.getLongitude()));
+            GeoPoint userPoint = new GeoPoint(position.getLatitude(), position.getLongitude());
+            mapController.setCenter(userPoint);
+        });
+
+        btnRefreshMap.setOnClickListener(v -> {
+            loadParticipantsOnMap();
+            GeoPosition current = locationService.getCurrentPosition();
+            if (current != null) {
+                tvMapStatus.setText(String.format(Locale.getDefault(), "Zaktualizowano GPS: %.4f, %.4f", current.getLatitude(), current.getLongitude()));
+                mapController.setCenter(new GeoPoint(current.getLatitude(), current.getLongitude()));
+            } else {
+                tvMapStatus.setText("GPS: Brak odczytu, wyświetlono pozycje zespołu.");
+            }
+            Toast.makeText(this, "Odświeżono mapę i pozycje członków", Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void loadParticipantsOnMap() {
+        if (osmMapView == null) return;
+
+        osmMapView.getOverlays().clear();
+
+        List<Participant> participants = participantRepository.findByTeam("dowolny_id");
+        for (Participant p : participants) {
+            if (p.getPosition() != null) {
+                Marker marker = new Marker(osmMapView);
+                marker.setPosition(new GeoPoint(p.getPosition().getLatitude(), p.getPosition().getLongitude()));
+
+                // Wyraźne oznaczenie lidera / urządzenia głównego
+                if (p.getRole() == Role.DOWODCA) {
+                    marker.setTitle("👑 " + p.getName() + " [LIDER / URZĄDZENIE GŁÓWNE]");
+                } else {
+                    marker.setTitle(p.getName());
+                }
+
+                marker.setSnippet("Rola: " + p.getRole() + " | Bateria: " + p.getBatteryLevel() + "%");
+                marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM);
+                osmMapView.getOverlays().add(marker);
+            }
+        }
+        osmMapView.invalidate();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (osmMapView != null) osmMapView.onResume();
+        locationService.startTracking();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (osmMapView != null) osmMapView.onPause();
+        locationService.stopTracking();
+    }
+}
