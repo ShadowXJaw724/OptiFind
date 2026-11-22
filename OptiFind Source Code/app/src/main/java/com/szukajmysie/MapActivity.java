@@ -29,6 +29,7 @@ public class MapActivity extends AppCompatActivity {
     private MapView osmMapView;
     private TextView tvMapStatus;
     private Button btnRefreshMap;
+    private AdaptiveThemeController themeController;
 
     private LocationService locationService;
     private ParticipantRepository participantRepository;
@@ -46,6 +47,7 @@ public class MapActivity extends AppCompatActivity {
         osmMapView = findViewById(R.id.osmMapView);
         tvMapStatus = findViewById(R.id.tvMapStatus);
         btnRefreshMap = findViewById(R.id.btnRefreshMap);
+        themeController = new AdaptiveThemeController(this, findViewById(R.id.mapRoot));
 
         // Konfiguracja wydajnej mapy OSM
         osmMapView.setTileSource(TileSourceFactory.MAPNIK);
@@ -81,11 +83,13 @@ public class MapActivity extends AppCompatActivity {
 
         loadParticipantsOnMap();
 
-        locationService.setPositionListener(position -> {
-            tvMapStatus.setText(String.format(Locale.getDefault(), "GPS: %.4f, %.4f", position.getLatitude(), position.getLongitude()));
+        locationService.setPositionListener(position -> runOnUiThread(() -> {
+            // Keep UI changes on the UI thread even if LocationService calls back in background.
+            tvMapStatus.setText(String.format(Locale.getDefault(), "GPS: %.4f, %.4f",
+                    position.getLatitude(), position.getLongitude()));
             GeoPoint userPoint = new GeoPoint(position.getLatitude(), position.getLongitude());
             mapController.setCenter(userPoint);
-        });
+        }));
 
         btnRefreshMap.setOnClickListener(v -> {
             loadParticipantsOnMap();
@@ -130,6 +134,7 @@ public class MapActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (osmMapView != null) osmMapView.onResume();
+        themeController.onResume();
         locationService.startTracking();
     }
 
@@ -138,5 +143,11 @@ public class MapActivity extends AppCompatActivity {
         super.onPause();
         if (osmMapView != null) osmMapView.onPause();
         locationService.stopTracking();
+        themeController.onPause();
+    }
+    @Override
+    protected void onDestroy() {
+        themeController.close();
+        super.onDestroy();
     }
 }

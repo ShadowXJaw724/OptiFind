@@ -9,6 +9,8 @@
     android:fillViewport="true"
     tools:context=".MainActivity">
 
+
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -29,6 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="OptiFind"
+            android:tag="theme_header"
             android:textColor="@color/text_primary"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -60,6 +63,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="User icon"
                         android:src="@drawable/ic_person"
+                        android:tag="theme_icon"
                         app:tint="@color/primary" />
 
                     <TextView
@@ -67,12 +71,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:text="Profil Użytkownika"
+                        android:tag="theme_primary"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <View
+                    android:tag="theme_divider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="10dp"
@@ -88,6 +94,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:text="Użytkownik:"
+                        android:tag="theme_secondary"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
@@ -96,6 +103,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Jan Kowalski"
+                        android:tag="theme_primary"
                         android:textColor="@color/text_primary"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -111,6 +119,7 @@
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
                         android:text="Status / Rola:"
+                        android:tag="theme_secondary"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp" />
 
@@ -154,6 +163,7 @@
                         android:layout_height="22dp"
                         android:contentDescription="GPS icon"
                         android:src="@drawable/ic_location"
+                        android:tag="theme_icon"
                         app:tint="@color/primary" />
 
                     <TextView
@@ -161,12 +171,14 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:text="Dane Lokalizacji GPS"
+                        android:tag="theme_primary"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
 
                 <View
+                    android:tag="theme_divider"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="10dp"
@@ -177,6 +189,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Brak pobranych danych GPS. Naciśnij 'Pobierz GPS' poniżej."
+                    android:tag="theme_secondary"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -197,6 +210,7 @@
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
                             android:text="Szerokość (Lat):"
+                            android:tag="theme_secondary"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -205,6 +219,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="---"
+                            android:tag="theme_primary"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -220,6 +235,7 @@
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
                             android:text="Długość (Lon):"
+                            android:tag="theme_secondary"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -228,6 +244,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="---"
+                            android:tag="theme_primary"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -243,6 +260,7 @@
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
                             android:text="Wysokość n.p.m.:"
+                            android:tag="theme_secondary"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -251,6 +269,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="---"
+                            android:tag="theme_primary"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -265,6 +284,7 @@
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
                             android:text="Dokładność sygnału:"
+                            android:tag="theme_secondary"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -273,6 +293,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="---"
+                            android:tag="theme_primary"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -287,6 +308,7 @@
                             android:layout_width="120dp"
                             android:layout_height="wrap_content"
                             android:text="Czas pomiaru:"
+                            android:tag="theme_secondary"
                             android:textColor="@color/text_secondary"
                             android:textSize="14sp" />
 
@@ -295,6 +317,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="---"
+                            android:tag="theme_primary"
                             android:textColor="@color/text_primary"
                             android:textSize="14sp" />
                     </LinearLayout>
@@ -321,7 +344,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGetLocation"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                                        android:tag="theme_tonal_button"
+style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingVertical="12dp"
@@ -334,7 +358,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnScan"
-                    style="@style/Widget.Material3.Button"
+                                        android:tag="theme_primary_button"
+style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -348,7 +373,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCreateTeam"
-                    style="@style/Widget.Material3.Button"
+                                        android:tag="theme_primary_button"
+style="@style/Widget.Material3.Button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -362,7 +388,8 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMap"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                                        android:tag="theme_tonal_button"
+style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -376,20 +403,53 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnToggleTheme"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                                        android:tag="theme_tonal_button"
+style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:paddingVertical="12dp"
-                    android:text="Przełącz motyw (Dzień / Noc)"
+                    android:text="Przełącz motyw (Ręcznie)"
                     android:textSize="15sp"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_dark_mode"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAutoTheme"
+                                        android:tag="theme_tonal_button"
+style="@style/Widget.Material3.Button.TonalButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:paddingVertical="12dp"
+                    android:text="Auto-czujnik: WŁĄCZONY"
+                    android:textSize="15sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_refresh"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp" />
+
+                <TextView
+                    android:id="@+id/tvLightStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="10dp"
+                    android:text="Czujnik światła: Inicjalizacja..."
+                    android:tag="theme_secondary"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp" />
+
+
+
             </LinearLayout>
+
+
         </com.google.android.material.card.MaterialCardView>
 
     </LinearLayout>
+
+
 </ScrollView>

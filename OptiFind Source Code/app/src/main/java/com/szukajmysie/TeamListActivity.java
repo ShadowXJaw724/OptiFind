@@ -33,6 +33,7 @@ public class TeamListActivity extends AppCompatActivity {
     private ListView listView;
     private List<Participant> participantsList;
     private TextView tvTeamTitle;
+    private AdaptiveThemeController themeController;
 
     private String currentTeamName = "Zespół Ratunkowy Alpha";
 
@@ -47,6 +48,10 @@ public class TeamListActivity extends AppCompatActivity {
         listView = findViewById(R.id.lvParticipants);
         Button btnAddParticipant = findViewById(R.id.btnAddParticipant);
         Button btnModifyTeam = findViewById(R.id.btnModifyTeam);
+
+        // Shared sensor + colors (same class as MainActivity and MapActivity).
+        themeController = new AdaptiveThemeController(this, findViewById(R.id.teamRoot));
+        themeController.setOnPaletteApplied(this::restyleVisibleParticipants);
 
         repository = new InMemoryParticipantRepository();
 
@@ -126,8 +131,36 @@ public class TeamListActivity extends AppCompatActivity {
                 tvDetails.setText(roleInfo);
             }
 
+            // ListView creates/recycles cells after the Activity's initial scan.
+            themeController.styleParticipantRow(convertView);
             return convertView;
         }
+    }
+
+    private void restyleVisibleParticipants() {
+        if (listView == null) return;
+        for (int i = 0; i < listView.getChildCount(); i++) {
+            themeController.styleParticipantRow(listView.getChildAt(i));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        themeController.onResume();
+        restyleVisibleParticipants();
+    }
+
+    @Override
+    protected void onPause() {
+        themeController.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        themeController.close();
+        super.onDestroy();
     }
 
     private void showAddParticipantDialog() {

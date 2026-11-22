@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout android:id="@+id/teamRoot" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -9,6 +9,8 @@
 
     <TextView
         android:id="@+id/tvTeamTitle"
+        android:tag="theme_header"
+        android:textColor="@color/text_primary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="40dp"
@@ -19,11 +21,15 @@
 
     <ListView
         android:id="@+id/lvParticipants"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="6dp"
         android:layout_width="match_parent"
-        android:layout_height="400dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <Button
         android:id="@+id/btnAddParticipant"
+        android:tag="theme_primary_button"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -34,16 +40,11 @@
     <!-- Przycisk modyfikacji zespołu -->
     <Button
         android:id="@+id/btnModifyTeam"
+        android:tag="theme_tonal_button"
         style="@style/Widget.Material3.Button.TonalButton"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Modyfikuj ustawienia zespołu"
         android:layout_marginTop="8dp"/>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="0.2"
-        android:background="@color/background_light" />
 
 </LinearLayout>
