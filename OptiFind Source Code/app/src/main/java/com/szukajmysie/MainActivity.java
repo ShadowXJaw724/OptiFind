@@ -145,6 +145,11 @@ public class MainActivity extends AppCompatActivity {
         });
         btnOpenMap.setOnClickListener(v ->
                 startActivity(new Intent(this, MapActivity.class)));
+        Button btnOpenCompass = findViewById(R.id.btnOpenCompass);
+        if (btnOpenCompass != null) {
+            btnOpenCompass.setOnClickListener(v ->
+                    startActivity(new Intent(this, CompassActivity.class)));
+        }
     }
 
     @Override

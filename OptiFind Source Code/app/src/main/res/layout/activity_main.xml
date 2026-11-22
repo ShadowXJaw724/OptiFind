@@ -388,8 +388,8 @@ style="@style/Widget.Material3.Button"
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMap"
-                                        android:tag="theme_tonal_button"
-style="@style/Widget.Material3.Button.TonalButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:tag="theme_tonal_button"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -398,6 +398,21 @@ style="@style/Widget.Material3.Button.TonalButton"
                     android:textSize="15sp"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_location"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenCompass"
+                    style="@style/Widget.Material3.Button.TonalButton"
+                    android:tag="theme_tonal_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:paddingVertical="12dp"
+                    android:text="Otwórz kompas"
+                    android:textSize="15sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_compass"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp" />
 
