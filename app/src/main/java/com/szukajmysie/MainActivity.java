@@ -70,8 +70,8 @@ public class MainActivity extends AppCompatActivity {
         mapView.getController().setCenter(new GeoPoint(52.2297, 21.0122)); // start: Warszawa
 
         // Inicjalizacja managera i użytkownika
-        teamManager = new TeamManager();
         repository = new InMemoryParticipantRepository();
+        teamManager = new TeamManager(repository);
         currentUser = new Participant("user_1", "Jan Kowalski");
 
         btnCreateTeam.setEnabled(false);
