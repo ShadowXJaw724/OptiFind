@@ -1,4 +1,4 @@
-package service;
+package com.szukajmysie.service;
 
 import com.szukajmysie.model.FixedPoint;
 import com.szukajmysie.model.Participant;

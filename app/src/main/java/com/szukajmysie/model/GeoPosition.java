@@ -6,6 +6,8 @@ package com.szukajmysie.model;
  */
 public class GeoPosition {
 
+    private static final double EARTH_RADIUS_M = 6371000.0;
+
     private double latitude;
     private double longitude;
     private long timestamp;
@@ -33,13 +35,22 @@ public class GeoPosition {
     public long getTimestamp() { return timestamp; }
 
     /**
-     * Oblicza odległość w metrach do innej pozycji (np. wzorem haversine).
+     * Oblicza odległość w metrach do innej pozycji (wzór haversine).
      *
      * @param other druga pozycja
-     * @return odległość w metrach
+     * @return odległość w metrach (0, jeśli other == null)
      */
     public double distanceTo(GeoPosition other) {
-        // TODO: implementacja (haversine)
-        return 0d;
+        if (other == null) return 0d;
+        double lat1 = Math.toRadians(this.latitude);
+        double lat2 = Math.toRadians(other.latitude);
+        double dLat = lat2 - lat1;
+        double dLon = Math.toRadians(other.longitude - this.longitude);
+
+        double a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+                 + Math.cos(lat1) * Math.cos(lat2)
+                 * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return EARTH_RADIUS_M * c;
     }
 }
