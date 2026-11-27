@@ -12,6 +12,7 @@ public class Participant {
 
     private String id;
     private String name;
+    private String teamId;
     private Role role;
     private GeoPosition position;
     private int batteryLevel;
@@ -38,6 +39,12 @@ public class Participant {
 
     /** @return nazwa wyświetlana */
     public String getName() { return name; }
+
+    /** @return identyfikator zespołu (null = brak) */
+    public String getTeamId() { return teamId; }
+
+    /** Ustawia identyfikator zespołu (null = wypisanie z zespołu). */
+    public void setTeamId(String teamId) { this.teamId = teamId; }
 
     /** @return rola uczestnika w zespole */
     public Role getRole() { return role; }

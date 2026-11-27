@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "384119407430",
+    "project_id": "optifind-scenarios",
+    "storage_bucket": "optifind-scenarios.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:384119407430:android:f72ba5ad1851e2cb0d5b47",
+        "android_client_info": {
+          "package_name": "com.szukajmysie"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeNny7OnS_6wnyQUT2sLktmYEgLxUR9x8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

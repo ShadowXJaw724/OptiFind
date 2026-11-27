@@ -1,0 +1,1 @@
+package com.szukajmysie.data; import com.szukajmysie.model.TeamMapPoint; import java.util.List; public interface TeamMapPointRepository { void save(String teamId, TeamMapPoint point); TeamMapPoint findById(String id); List<TeamMapPoint> findByTeam(String teamId); List<TeamMapPoint> findVisibleTo(String teamId,String participantId); void delete(String id); }
