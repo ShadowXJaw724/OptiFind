@@ -4,6 +4,7 @@ import com.szukajmysie.data.GroupAttentionPoint;
 import com.szukajmysie.data.AiProposal;
 import com.szukajmysie.data.GovernanceJson;
 import com.szukajmysie.data.ParticipantJson;
+import com.szukajmysie.data.TeamMessage;
 import com.szukajmysie.data.TeamSession;
 import com.szukajmysie.model.TeamGovernance;
 import com.szukajmysie.model.ConnectionState;
@@ -36,6 +37,9 @@ public class MqttSyncTransport implements SyncTransport {
     public interface ProposalListener { void onProposal(AiProposal ap); }
     private volatile ProposalListener proposalListener;
     public void setProposalListener(ProposalListener pl) { this.proposalListener = pl; }
+    public interface ChatListener { void onMessage(TeamMessage m); }
+    private volatile ChatListener chatListener;
+    public void setChatListener(ChatListener cl) { this.chatListener = cl; }
     public interface PointListener { void onPointUpdated(GroupAttentionPoint ap); }
     private volatile PointListener pointListener;
     private volatile SyncService.SyncListener listener;
@@ -133,6 +137,8 @@ public class MqttSyncTransport implements SyncTransport {
             client.subscribe("optifind/teams/" + teamId + "/points/+", 1);
             client.subscribe("optifind/teams/" + teamId + "/governance", 1);
             client.subscribe("optifind/teams/" + teamId + "/proposals/+", 1);
+            client.subscribe("optifind/teams/" + teamId + "/chat/all", 1);
+            client.subscribe("optifind/teams/" + teamId + "/chat/dm/+", 1);
         } catch (Exception ignored) {
         }
     }
@@ -143,6 +149,7 @@ public class MqttSyncTransport implements SyncTransport {
             String raw = new String(message.getPayload(), StandardCharsets.UTF_8);
             if (topic.endsWith("/governance")) { if (!raw.isEmpty()) { TeamGovernance next = GovernanceJson.fromJson(raw); if (next.supersedes(TeamSession.governance)) TeamSession.governance = next; } return; }
             if (topic.contains("/proposals/")) { ProposalListener pl = proposalListener; TeamGovernance g = TeamSession.governance; if (pl != null && !raw.isEmpty() && g != null && g.isLeader(selfId) && g.getAiMode() == TeamGovernance.AiMode.MODERATED) { AiProposal ap = AiProposal.fromJson(raw); if (!ap.isExpired(System.currentTimeMillis())) pl.onProposal(ap); } return; }
+            if (topic.contains("/chat/")) { ChatListener cl = chatListener; if (cl != null && !raw.isEmpty()) { TeamMessage tm = TeamMessage.fromJson(raw); if (!selfId.equals(tm.fromId) && (tm.toId.isEmpty() || selfId.equals(tm.toId))) cl.onMessage(tm); } return; }
             if (topic.contains("/points/")) { PointListener pl = pointListener; if (pl != null && !raw.isEmpty()) pl.onPointUpdated(GroupAttentionPoint.fromJson(raw)); return; }
             Participant p = ParticipantJson.fromJson(raw);
             if (selfId.equals(p.getId())) return;
@@ -181,6 +188,20 @@ public class MqttSyncTransport implements SyncTransport {
                 msg.setQos(1);
                 msg.setRetained(true);
                 client.publish("optifind/teams/" + teamId + "/governance", msg);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    public void publishChat(TeamMessage tm) {
+        if (tm == null) return;
+        io.execute(() -> {
+            try {
+                if (client == null || !client.isConnected()) return;
+                String sub = tm.toId.isEmpty() ? "chat/all" : "chat/dm/" + (tm.fromId.compareTo(tm.toId) <= 0 ? tm.fromId + "__" + tm.toId : tm.toId + "__" + tm.fromId);
+                MqttMessage msg = new MqttMessage(tm.toJson().getBytes(StandardCharsets.UTF_8));
+                msg.setQos(1);
+                msg.setRetained(false);
+                client.publish("optifind/teams/" + teamId + "/" + sub, msg);
             } catch (Exception ignored) {}
         });
     }
