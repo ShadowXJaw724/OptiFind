@@ -1,24 +1,34 @@
 package com.szukajmysie;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.szukajmysie.data.GroupAttentionPoint;
 import com.szukajmysie.data.InMemoryParticipantRepository;
+import com.szukajmysie.data.LocalProfileStore;
 import com.szukajmysie.data.ParticipantRepository;
+import com.szukajmysie.model.FixedPoint;
+import com.szukajmysie.model.FixedPointType;
 import com.szukajmysie.model.GeoPosition;
 import com.szukajmysie.model.Participant;
 import com.szukajmysie.model.Role;
 import com.szukajmysie.service.LocationService;
+import com.szukajmysie.util.NavigationIntents;
 
 import org.osmdroid.api.IMapController;
 import org.osmdroid.config.Configuration;
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
 import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
+import org.osmdroid.events.MapEventsReceiver;
+import org.osmdroid.views.overlay.MapEventsOverlay;
 import org.osmdroid.views.overlay.Marker;
 
 import java.util.List;
@@ -31,6 +41,7 @@ public class MapActivity extends AppCompatActivity {
     private Button btnRefreshMap;
     private AdaptiveThemeController themeController;
 
+    private final java.util.List<GroupAttentionPoint> attentionPoints = new java.util.ArrayList<>();
     private LocationService locationService;
     private ParticipantRepository participantRepository;
 
@@ -62,7 +73,7 @@ public class MapActivity extends AppCompatActivity {
         participantRepository = new InMemoryParticipantRepository();
 
         // Przykładowi uczestnicy z wyraźnym pinem lidera / aktualnego urządzenia
-        Participant p1 = new Participant("1", "Jan Kowalski");
+        Participant p1 = new Participant(new LocalProfileStore(this).getOrCreateId(), new LocalProfileStore(this).getDisplayName());
         p1.setRole(Role.DOWODCA);
         p1.setBatteryLevel(90);
         p1.setPosition(new GeoPosition(52.2297, 21.0122, System.currentTimeMillis()));
@@ -82,6 +93,7 @@ public class MapActivity extends AppCompatActivity {
         participantRepository.save(p3);
 
         loadParticipantsOnMap();
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); }));
 
         locationService.setPositionListener(position -> runOnUiThread(() -> {
             // Keep UI changes on the UI thread even if LocationService calls back in background.
@@ -93,6 +105,7 @@ public class MapActivity extends AppCompatActivity {
 
         btnRefreshMap.setOnClickListener(v -> {
             loadParticipantsOnMap();
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); }));
             GeoPosition current = locationService.getCurrentPosition();
             if (current != null) {
                 tvMapStatus.setText(String.format(Locale.getDefault(), "Zaktualizowano GPS: %.4f, %.4f", current.getLatitude(), current.getLongitude()));
@@ -127,6 +140,8 @@ public class MapActivity extends AppCompatActivity {
                 osmMapView.getOverlays().add(marker);
             }
         }
+        for (GroupAttentionPoint ap : attentionPoints) addAttentionPoint(ap);
+        osmMapView.getOverlays().add(0, new MapEventsOverlay(new MapEventsReceiver() { public boolean singleTapConfirmedHelper(GeoPoint g) { return false; } public boolean longPressHelper(GeoPoint g) { showAddPointDialog(g); return true; } }));
         osmMapView.invalidate();
     }
 
@@ -149,5 +164,40 @@ public class MapActivity extends AppCompatActivity {
     protected void onDestroy() {
         themeController.close();
         super.onDestroy();
+    }
+
+    private void addAttentionPoint(GroupAttentionPoint ap) {
+        if (osmMapView == null || ap == null || ap.point.getPosition() == null) return;
+        GeoPosition g = ap.point.getPosition();
+        Marker m = new Marker(osmMapView);
+        m.setPosition(new GeoPoint(g.getLatitude(), g.getLongitude()));
+        m.setTitle(ap.point.getLabel() + " [" + ap.label + "]");
+        m.setOnMarkerClickListener((mk, mv) -> {
+            new AlertDialog.Builder(this).setTitle(ap.point.getLabel())
+                .setMessage(ap.label + (ap.notes.isEmpty() ? "" : "\n\n" + ap.notes))
+                .setPositiveButton("Wyznacz trasę", (d, w) -> NavigationIntents.openRoute(this, g, ap.point.getLabel()))
+                .setNegativeButton("Zamknij", null).show();
+            return true;
+        });
+        osmMapView.getOverlays().add(m);
+        osmMapView.invalidate();
+    }
+
+    private void showAddPointDialog(GeoPoint g) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        EditText etT = new EditText(this); etT.setHint("Tytuł punktu"); box.addView(etT);
+        EditText etL = new EditText(this); etL.setHint("Kategoria (np. wydarzenie, zbiórka)"); box.addView(etL);
+        EditText etN = new EditText(this); etN.setHint("Informacje dla grupy"); box.addView(etN);
+        new AlertDialog.Builder(this).setTitle("Nowy punkt uwagi").setView(box)
+            .setPositiveButton("Dodaj", (d, w) -> {
+                String t = etT.getText().toString().trim();
+                if (t.isEmpty()) t = "Punkt uwagi";
+                long now = System.currentTimeMillis();
+                FixedPoint fp = new FixedPoint("pt-" + now, new GeoPosition(g.getLatitude(), g.getLongitude(), now), FixedPointType.INNE, t);
+                GroupAttentionPoint ap = new GroupAttentionPoint("pt-" + now, fp, etL.getText().toString(), etN.getText().toString(), new LocalProfileStore(this).getOrCreateId(), now);
+                attentionPoints.add(ap);
+                addAttentionPoint(ap); if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.publishPoint(ap);
+            }).setNegativeButton("Anuluj", null).show();
     }
 }

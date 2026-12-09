@@ -18,10 +18,14 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.szukajmysie.data.InMemoryParticipantRepository;
+import com.szukajmysie.data.LocalProfileStore;
+import com.szukajmysie.data.LocalProfileStore;
 import com.szukajmysie.data.ParticipantRepository;
 import com.szukajmysie.model.Participant;
 import com.szukajmysie.model.Role;
+import com.szukajmysie.data.TeamSession;
 import com.szukajmysie.model.Team;
+import com.szukajmysie.model.TeamGovernance;
 import com.szukajmysie.sensor.BiometricAuthSource;
 import com.szukajmysie.service.TeamManager;
 
@@ -71,7 +75,8 @@ public class MainActivity extends AppCompatActivity {
 
         teamManager = new TeamManager();
         repository = new InMemoryParticipantRepository();
-        currentUser = new Participant("user_1", "Jan Kowalski");
+        LocalProfileStore profileStore = new LocalProfileStore(this);
+        currentUser = new Participant(profileStore.getOrCreateId(), profileStore.getDisplayName());
         tvUserName.setText(currentUser.getName());
         btnCreateTeam.setEnabled(false);
 
@@ -135,7 +140,11 @@ public class MainActivity extends AppCompatActivity {
         btnGetLocation.setOnClickListener(v -> fetchLocation());
         btnCreateTeam.setOnClickListener(v -> {
             if (currentUser.getRole() == Role.DOWODCA) {
-                currentTeam = teamManager.createTeam("Zespół Ratunkowy", currentUser);
+                currentTeam = teamManager.createTeam("Zespół", currentUser);
+                TeamSession.teamId = TeamSession.newTeamCode();
+                TeamSession.governance = new TeamGovernance(TeamSession.teamId, 1, currentUser.getId(), null, TeamGovernance.AiMode.MODERATED, currentUser.getId(), System.currentTimeMillis());
+                TeamSession.transport = new com.szukajmysie.service.MqttSyncTransport(TeamSession.brokerUri, TeamSession.teamId, currentUser.getId(), currentUser.getName());
+                TeamSession.transport.connect();
                 repository.save(currentUser);
                 Toast.makeText(this, "Zespół utworzony!", Toast.LENGTH_LONG).show();
                 updateUserRoleUI();
@@ -268,3 +277,4 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 }
+

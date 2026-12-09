@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     alias(libs.plugins.android.application)
 }
 
@@ -42,4 +42,6 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     implementation(libs.androidx.biometric)
     implementation("org.osmdroid:osmdroid-android:6.1.18")
+    implementation("org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.5")
 }
+
