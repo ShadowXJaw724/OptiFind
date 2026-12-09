@@ -186,7 +186,7 @@ public class MapActivity extends AppCompatActivity {
         m.setOnMarkerClickListener((marker, mapView) -> {
             String msg = "[" + ap.label + "]" + (ap.notes.isEmpty() ? "" : "\n" + ap.notes);
             new AlertDialog.Builder(this).setTitle(ap.point.getLabel()).setMessage(msg)
-                .setPositiveButton("Wyznacz trase", (d, w) -> NavigationIntents.openRoute(this, pos.getLatitude(), pos.getLongitude(), ap.point.getLabel()))
+                .setPositiveButton("Wyznacz trase", (d, w) -> NavigationIntents.openRoute(this, pos, ap.point.getLabel()))
                 .setNegativeButton("Zamknij", null).show();
             return true;
         });
