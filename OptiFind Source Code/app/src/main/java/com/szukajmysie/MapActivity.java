@@ -96,13 +96,15 @@ public class MapActivity extends AppCompatActivity {
         participantRepository.save(p3);
         }
 
+        loadPointsLocal();
         loadParticipantsOnMap();
         if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setChatListener(m -> runOnUiThread(() -> { Toast.makeText(this, m.fromId + ": " + (m.text.isEmpty() ? "[glos]" : m.text), Toast.LENGTH_LONG).show(); if (!m.audioUrl.isEmpty()) voicePlayer.play(m.audioUrl); }));
-        tvMapStatus.setClickable(true); tvMapStatus.setOnClickListener(v -> { String[] a = {"Dodaj obiekt / zdarzenie (srodek mapy)", "Dojdz do mnie (moja pozycja)"}; new AlertDialog.Builder(this).setTitle("Punkt na mapie").setItems(a, (d, i) -> { if (i == 0) { org.osmdroid.api.IGeoPoint mid = osmMapView.getMapCenter(); showAddPointDialog(new GeoPoint(mid.getLatitude(), mid.getLongitude())); } else { GeoPosition gp = locationService != null ? locationService.getCurrentPosition() : null; double lat = gp != null ? gp.getLatitude() : osmMapView.getMapCenter().getLatitude(); double lon = gp != null ? gp.getLongitude() : osmMapView.getMapCenter().getLongitude(); long now = System.currentTimeMillis(); FixedPoint fp = new FixedPoint("pt-" + now, new GeoPosition(lat, lon, now), FixedPointType.INNE, "Dojdz do mnie"); GroupAttentionPoint ap = new GroupAttentionPoint("pt-" + now, fp, "zbiorka", "Podejdz tutaj", new LocalProfileStore(this).getOrCreateId(), now); attentionPoints.add(ap); addAttentionPoint(ap); if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.publishPoint(ap); } }).show(); });
+        tvMapStatus.setClickable(true); tvMapStatus.setOnClickListener(v -> { String[] a = {"Dodaj obiekt / zdarzenie (srodek mapy)", "Dojdz do mnie (moja pozycja)"}; new AlertDialog.Builder(this).setTitle("Punkt na mapie").setItems(a, (d, i) -> { if (i == 0) { org.osmdroid.api.IGeoPoint mid = osmMapView.getMapCenter(); showAddPointDialog(new GeoPoint(mid.getLatitude(), mid.getLongitude())); } else { GeoPosition gp = locationService != null ? locationService.getCurrentPosition() : null; double lat = gp != null ? gp.getLatitude() : osmMapView.getMapCenter().getLatitude(); double lon = gp != null ? gp.getLongitude() : osmMapView.getMapCenter().getLongitude(); long now = System.currentTimeMillis(); FixedPoint fp = new FixedPoint("pt-" + now, new GeoPosition(lat, lon, now), FixedPointType.INNE, "Dojdz do mnie"); GroupAttentionPoint ap = new GroupAttentionPoint("pt-" + now, fp, "zbiorka", "Podejdz tutaj", new LocalProfileStore(this).getOrCreateId(), now); attentionPoints.add(ap); savePointsLocal(); addAttentionPoint(ap); if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.publishPoint(ap); } }).show(); });
         tvMapStatus.setOnLongClickListener(v -> { String me = new LocalProfileStore(this).getOrCreateId(); String[] items = {"Przelacz AI (OFF/MODERATED)", "Przekaz liderstwo", "Zaproszenie", "Wiadomosc (zespol/DM)"}; new AlertDialog.Builder(this).setTitle("Zespol").setItems(items, (d, i) -> { if (i == 0 && com.szukajmysie.data.TeamSession.governance != null) { com.szukajmysie.model.TeamGovernance.AiMode next = com.szukajmysie.data.TeamSession.governance.getAiMode() == com.szukajmysie.model.TeamGovernance.AiMode.OFF ? com.szukajmysie.model.TeamGovernance.AiMode.MODERATED : com.szukajmysie.model.TeamGovernance.AiMode.OFF; com.szukajmysie.data.TeamSession.setAiMode(next, me); } else if (i == 1) { EditText et = new EditText(this); et.setHint("ID nowego lidera"); new AlertDialog.Builder(this).setTitle("Przekaz liderstwo").setView(et).setPositiveButton("OK", (d2, w2) -> com.szukajmysie.data.TeamSession.handoffLeader(et.getText().toString(), me)).show(); } else if (i == 2) { new AlertDialog.Builder(this).setTitle("Zaproszenie").setMessage(com.szukajmysie.data.TeamSession.inviteUri()).setPositiveButton("OK", null).show(); } else if (i == 3 && com.szukajmysie.data.TeamSession.transport != null) { LinearLayout b = new LinearLayout(this); b.setOrientation(LinearLayout.VERTICAL); EditText eTo = new EditText(this); eTo.setHint("ID odbiorcy (puste = wszyscy)"); b.addView(eTo); EditText eTx = new EditText(this); eTx.setHint("Tresc"); b.addView(eTx); new AlertDialog.Builder(this).setTitle("Wiadomosc").setView(b).setPositiveButton("Wyslij", (d2, w2) -> com.szukajmysie.data.TeamSession.transport.publishChat(new com.szukajmysie.data.TeamMessage("m-" + System.currentTimeMillis(), me, eTo.getText().toString().trim(), eTx.getText().toString(), "", 0, System.currentTimeMillis()))).show(); } }).show(); return true; });
-        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setSyncListener(list -> runOnUiThread(() -> { for (Participant x : list) participantRepository.save(x); loadParticipantsOnMap(); }));
-        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setProposalListener(pr -> runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("AI: " + pr.title).setMessage(pr.reason).setPositiveButton("Akceptuj", (d, w) -> { GroupAttentionPoint ap = com.szukajmysie.data.TeamSession.approvePointProposal(pr, new LocalProfileStore(this).getOrCreateId()); if (ap != null) { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); } }).setNegativeButton("Odrzuć", null).show()));
-        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); }));
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setSyncListener(list -> runOnUiThread(() -> { for (Participant x : list) participantRepository.save(x); loadPointsLocal();
+        loadParticipantsOnMap(); }));
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setProposalListener(pr -> runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("AI: " + pr.title).setMessage(pr.reason).setPositiveButton("Akceptuj", (d, w) -> { GroupAttentionPoint ap = com.szukajmysie.data.TeamSession.approvePointProposal(pr, new LocalProfileStore(this).getOrCreateId()); if (ap != null) { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); savePointsLocal(); addAttentionPoint(ap); } }).setNegativeButton("Odrzuć", null).show()));
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); savePointsLocal(); addAttentionPoint(ap); }));
 
         locationService.setPositionListener(position -> runOnUiThread(() -> {
             // Keep UI changes on the UI thread even if LocationService calls back in background.
@@ -114,8 +116,10 @@ public class MapActivity extends AppCompatActivity {
         }));
 
         btnRefreshMap.setOnClickListener(v -> {
-            loadParticipantsOnMap();
-        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setSyncListener(list -> runOnUiThread(() -> { for (Participant x : list) participantRepository.save(x); loadParticipantsOnMap(); }));
+            loadPointsLocal();
+        loadParticipantsOnMap();
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setSyncListener(list -> runOnUiThread(() -> { for (Participant x : list) participantRepository.save(x); loadPointsLocal();
+        loadParticipantsOnMap(); }));
             GeoPosition current = locationService.getCurrentPosition();
             if (current != null) {
                 tvMapStatus.setText(String.format(Locale.getDefault(), "Zaktualizowano GPS: %.4f, %.4f", current.getLatitude(), current.getLongitude()));
@@ -191,6 +195,7 @@ public class MapActivity extends AppCompatActivity {
             return true;
         });
         osmMapView.getOverlays().add(m);
+        m.showInfoWindow();
         osmMapView.invalidate();
     }
 
@@ -207,8 +212,28 @@ public class MapActivity extends AppCompatActivity {
                 long now = System.currentTimeMillis();
                 FixedPoint fp = new FixedPoint("pt-" + now, new GeoPosition(g.getLatitude(), g.getLongitude(), now), FixedPointType.INNE, t);
                 GroupAttentionPoint ap = new GroupAttentionPoint("pt-" + now, fp, etL.getText().toString(), etN.getText().toString(), new LocalProfileStore(this).getOrCreateId(), now);
-                attentionPoints.add(ap);
+                attentionPoints.add(ap); savePointsLocal();
                 addAttentionPoint(ap); if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.publishPoint(ap);
             }).setNegativeButton("Anuluj", null).show();
+    }
+
+    private void savePointsLocal() {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray();
+            for (GroupAttentionPoint ap : attentionPoints) a.put(ap.toJson());
+            getSharedPreferences("optifind_points", MODE_PRIVATE).edit().putString("list", a.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+    private void loadPointsLocal() {
+        try {
+            String raw = getSharedPreferences("optifind_points", MODE_PRIVATE).getString("list", "[]");
+            org.json.JSONArray a = new org.json.JSONArray(raw);
+            attentionPoints.clear();
+            for (int i = 0; i < a.length(); i++) {
+                GroupAttentionPoint ap = GroupAttentionPoint.fromJson(a.getString(i));
+                attentionPoints.add(ap);
+                addAttentionPoint(ap);
+            }
+        } catch (Exception ignored) {}
     }
 }

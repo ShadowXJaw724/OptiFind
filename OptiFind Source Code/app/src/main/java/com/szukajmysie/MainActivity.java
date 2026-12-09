@@ -78,7 +78,64 @@ public class MainActivity extends AppCompatActivity {
         LocalProfileStore profileStore = new LocalProfileStore(this);
         currentUser = new Participant(profileStore.getOrCreateId(), profileStore.getDisplayName());
         tvUserName.setText(profileStore.hasDisplayName() ? currentUser.getName() : "Ustaw profil");
-        tvUserName.setOnClickListener(v -> { LocalProfileStore ps = new LocalProfileStore(this); android.widget.EditText et = new android.widget.EditText(this); et.setText(currentUser.getName()); new android.app.AlertDialog.Builder(this).setTitle("Twoja nazwa").setView(et).setPositiveButton("Zapisz", (d, w) -> { ps.setDisplayName(et.getText().toString()); Role r = currentUser.getRole(); currentUser = new Participant(ps.getOrCreateId(), ps.getDisplayName()); currentUser.setRole(r); tvUserName.setText(profileStore.hasDisplayName() ? currentUser.getName() : "Ustaw profil"); }).setNegativeButton("Anuluj", null).show(); });
+        tvUserName.setClickable(true);
+        tvUserName.setOnClickListener(v -> {
+            LocalProfileStore ps = new LocalProfileStore(this);
+            LinearLayout b = new LinearLayout(this);
+            b.setOrientation(LinearLayout.VERTICAL);
+            android.widget.EditText eN = new android.widget.EditText(this);
+            eN.setHint("Nazwa");
+            eN.setText(ps.hasDisplayName() ? currentUser.getName() : "");
+            b.addView(eN);
+            android.widget.EditText eS = new android.widget.EditText(this);
+            eS.setHint("Zdolnosci (po przecinku)");
+            eS.setText(ps.getCsv("skills"));
+            b.addView(eS);
+            android.widget.EditText eR = new android.widget.EditText(this);
+            eR.setHint("Zasoby (po przecinku)");
+            eR.setText(ps.getCsv("resources"));
+            b.addView(eR);
+            android.widget.EditText eD = new android.widget.EditText(this);
+            eD.setHint("Prog GPS w metrach (0 = auto)");
+            double curD = ps.getMinDistMeters();
+            eD.setText(curD > 0 ? String.valueOf((int) curD) : "0");
+            b.addView(eD);
+            android.widget.Button bMove = new android.widget.Button(this);
+            String curMv = ps.getCsv("move");
+            bMove.setText("Lokomocja: " + (curMv.isEmpty() ? "pieszo" : curMv));
+            bMove.setOnClickListener(mvView -> {
+                String[] opts = {"pieszo", "kon", "rower", "narty", "quad", "4x4", "auto", "kajak", "statek", "dron", "helikopter", "samolot", "wlasny..."};
+                new android.app.AlertDialog.Builder(this).setTitle("Lokomocja").setItems(opts, (d2, i) -> {
+                    if (i < opts.length - 1) {
+                        ps.setCsv("move", opts[i]);
+                        bMove.setText("Lokomocja: " + opts[i]);
+                    } else {
+                        android.widget.EditText et = new android.widget.EditText(this);
+                        et.setHint("np. pies, nosze");
+                        new android.app.AlertDialog.Builder(this).setTitle("Wlasna lokomocja").setView(et)
+                            .setPositiveButton("OK", (d3, w3) -> {
+                                String val = et.getText().toString().trim();
+                                ps.setCsv("move", val);
+                                bMove.setText("Lokomocja: " + (val.isEmpty() ? "pieszo" : val));
+                            }).show();
+                    }
+                }).show();
+            });
+            b.addView(bMove);
+            new android.app.AlertDialog.Builder(this).setTitle("Profil").setView(b)
+                .setPositiveButton("Zapisz", (d, w) -> {
+                    ps.setDisplayName(eN.getText().toString());
+                    ps.setCsv("skills", eS.getText().toString());
+                    ps.setCsv("resources", eR.getText().toString());
+                    try { ps.setMinDistMeters(Double.parseDouble(eD.getText().toString().trim())); } catch (Exception ignored) {}
+                    Role r = currentUser.getRole();
+                    currentUser = new Participant(ps.getOrCreateId(), ps.getDisplayName());
+                    currentUser.setRole(r);
+                    ps.applyTo(currentUser);
+                    tvUserName.setText(ps.hasDisplayName() ? currentUser.getName() : "Ustaw profil");
+                    btnCreateTeam.setEnabled(ps.hasDisplayName());
+                }).setNegativeButton("Anuluj", null).show();
+        });
         tvUserName.setOnLongClickListener(v -> { android.widget.EditText et = new android.widget.EditText(this); et.setHint("optifind://join?team=..."); new android.app.AlertDialog.Builder(this).setTitle("Dołącz").setView(et).setPositiveButton("OK", (d, w) -> { if (TeamSession.joinFromUri(et.getText().toString(), currentUser.getId(), currentUser.getName())) startActivity(new Intent(this, MapActivity.class)); }).setNegativeButton("Anuluj", null).show(); return true; });
         btnCreateTeam.setEnabled(profileStore.hasDisplayName());
 
