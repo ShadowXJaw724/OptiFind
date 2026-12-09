@@ -42,6 +42,7 @@ public class MapActivity extends AppCompatActivity {
     private AdaptiveThemeController themeController;
 
     private final java.util.List<GroupAttentionPoint> attentionPoints = new java.util.ArrayList<>();
+    private final com.szukajmysie.service.TelemetryGate telemetryGate = new com.szukajmysie.service.TelemetryGate();
     private LocationService locationService;
     private ParticipantRepository participantRepository;
 
@@ -103,6 +104,7 @@ public class MapActivity extends AppCompatActivity {
                     position.getLatitude(), position.getLongitude()));
             GeoPoint userPoint = new GeoPoint(position.getLatitude(), position.getLongitude());
             mapController.setCenter(userPoint);
+            if (com.szukajmysie.data.TeamSession.transport != null) { LocalProfileStore lps = new LocalProfileStore(this); telemetryGate.setOverrideMeters(lps.getMinDistMeters()); Participant me = new Participant(lps.getOrCreateId(), lps.getDisplayName()); lps.applyTo(me); me.setPosition(position); if (telemetryGate.shouldSend(me, System.currentTimeMillis())) com.szukajmysie.data.TeamSession.transport.publishState(me); }
         }));
 
         btnRefreshMap.setOnClickListener(v -> {
