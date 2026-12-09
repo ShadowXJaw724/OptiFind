@@ -72,6 +72,7 @@ public class MapActivity extends AppCompatActivity {
 
         locationService = new LocationService(this);
         participantRepository = new InMemoryParticipantRepository();
+        if (com.szukajmysie.data.TeamSession.transport == null) {
 
         // Przykładowi uczestnicy z wyraźnym pinem lidera / aktualnego urządzenia
         Participant p1 = new Participant(new LocalProfileStore(this).getOrCreateId(), new LocalProfileStore(this).getDisplayName());
@@ -92,6 +93,7 @@ public class MapActivity extends AppCompatActivity {
         participantRepository.save(p1);
         participantRepository.save(p2);
         participantRepository.save(p3);
+        }
 
         loadParticipantsOnMap();
         if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setSyncListener(list -> runOnUiThread(() -> { for (Participant x : list) participantRepository.save(x); loadParticipantsOnMap(); }));
