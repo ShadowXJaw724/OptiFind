@@ -78,6 +78,7 @@ public class MainActivity extends AppCompatActivity {
         LocalProfileStore profileStore = new LocalProfileStore(this);
         currentUser = new Participant(profileStore.getOrCreateId(), profileStore.getDisplayName());
         tvUserName.setText(currentUser.getName());
+        tvUserName.setOnClickListener(v -> { android.widget.EditText et = new android.widget.EditText(this); et.setText(currentUser.getName()); new android.app.AlertDialog.Builder(this).setTitle("Twoja nazwa").setView(et).setPositiveButton("Zapisz", (d, w) -> { ps.setDisplayName(et.getText().toString()); Role r = currentUser.getRole(); currentUser = new Participant(ps.getOrCreateId(), ps.getDisplayName()); currentUser.setRole(r); tvUserName.setText(currentUser.getName()); }).setNegativeButton("Anuluj", null).show(); });
         tvUserName.setOnLongClickListener(v -> { android.widget.EditText et = new android.widget.EditText(this); et.setHint("optifind://join?team=..."); new android.app.AlertDialog.Builder(this).setTitle("Dołącz").setView(et).setPositiveButton("OK", (d, w) -> { if (TeamSession.joinFromUri(et.getText().toString(), currentUser.getId(), currentUser.getName())) startActivity(new Intent(this, MapActivity.class)); }).setNegativeButton("Anuluj", null).show(); return true; });
         btnCreateTeam.setEnabled(false);
 
