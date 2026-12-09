@@ -26,6 +26,7 @@ public final class LocalProfileStore {
         return id;
     }
 
+    public boolean hasDisplayName() { String n = prefs.getString(KEY_NAME, null); return n != null && !n.trim().isEmpty(); }
     public String getDisplayName() {
         String name = prefs.getString(KEY_NAME, null);
         if (name == null || name.trim().isEmpty()) {
