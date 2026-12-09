@@ -40,4 +40,14 @@ public final class TeamSession {
         transport.connect();
         return true;
     }
+
+    public static GroupAttentionPoint approvePointProposal(AiProposal pr, String actorId) {
+        if (pr == null || !"POINT".equals(pr.kind) || pr.isExpired(System.currentTimeMillis())) return null;
+        if (governance == null || !governance.isLeader(actorId) || governance.getAiMode() != TeamGovernance.AiMode.MODERATED) return null;
+        try {
+            GroupAttentionPoint ap = GroupAttentionPoint.fromJson(pr.payloadJson);
+            if (transport != null) transport.publishPoint(ap);
+            return ap;
+        } catch (Exception ex) { return null; }
+    }
 }

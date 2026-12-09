@@ -93,6 +93,7 @@ public class MapActivity extends AppCompatActivity {
         participantRepository.save(p3);
 
         loadParticipantsOnMap();
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setProposalListener(pr -> runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("AI: " + pr.title).setMessage(pr.reason).setPositiveButton("Akceptuj", (d, w) -> { GroupAttentionPoint ap = com.szukajmysie.data.TeamSession.approvePointProposal(pr, new LocalProfileStore(this).getOrCreateId()); if (ap != null) { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); } }).setNegativeButton("Odrzuć", null).show()));
         if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); }));
 
         locationService.setPositionListener(position -> runOnUiThread(() -> {
@@ -105,6 +106,7 @@ public class MapActivity extends AppCompatActivity {
 
         btnRefreshMap.setOnClickListener(v -> {
             loadParticipantsOnMap();
+        if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setProposalListener(pr -> runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("AI: " + pr.title).setMessage(pr.reason).setPositiveButton("Akceptuj", (d, w) -> { GroupAttentionPoint ap = com.szukajmysie.data.TeamSession.approvePointProposal(pr, new LocalProfileStore(this).getOrCreateId()); if (ap != null) { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); } }).setNegativeButton("Odrzuć", null).show()));
         if (com.szukajmysie.data.TeamSession.transport != null) com.szukajmysie.data.TeamSession.transport.setPointListener(ap -> runOnUiThread(() -> { attentionPoints.removeIf(x -> x.id.equals(ap.id)); attentionPoints.add(ap); addAttentionPoint(ap); }));
             GeoPosition current = locationService.getCurrentPosition();
             if (current != null) {

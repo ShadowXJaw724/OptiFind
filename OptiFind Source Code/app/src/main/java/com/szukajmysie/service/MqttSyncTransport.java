@@ -1,6 +1,7 @@
 package com.szukajmysie.service;
 
 import com.szukajmysie.data.GroupAttentionPoint;
+import com.szukajmysie.data.AiProposal;
 import com.szukajmysie.data.GovernanceJson;
 import com.szukajmysie.data.ParticipantJson;
 import com.szukajmysie.data.TeamSession;
@@ -32,6 +33,9 @@ public class MqttSyncTransport implements SyncTransport {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Map<String, Participant> remote = new ConcurrentHashMap<>();
 
+    public interface ProposalListener { void onProposal(AiProposal ap); }
+    private volatile ProposalListener proposalListener;
+    public void setProposalListener(ProposalListener pl) { this.proposalListener = pl; }
     public interface PointListener { void onPointUpdated(GroupAttentionPoint ap); }
     private volatile PointListener pointListener;
     private volatile SyncService.SyncListener listener;
@@ -128,6 +132,7 @@ public class MqttSyncTransport implements SyncTransport {
             client.subscribe("optifind/teams/" + teamId + "/participants/+/state", 0);
             client.subscribe("optifind/teams/" + teamId + "/points/+", 1);
             client.subscribe("optifind/teams/" + teamId + "/governance", 1);
+            client.subscribe("optifind/teams/" + teamId + "/proposals/+", 1);
         } catch (Exception ignored) {
         }
     }
@@ -137,6 +142,7 @@ public class MqttSyncTransport implements SyncTransport {
         try {
             String raw = new String(message.getPayload(), StandardCharsets.UTF_8);
             if (topic.endsWith("/governance")) { if (!raw.isEmpty()) { TeamGovernance next = GovernanceJson.fromJson(raw); if (next.supersedes(TeamSession.governance)) TeamSession.governance = next; } return; }
+            if (topic.contains("/proposals/")) { ProposalListener pl = proposalListener; TeamGovernance g = TeamSession.governance; if (pl != null && !raw.isEmpty() && g != null && g.isLeader(selfId) && g.getAiMode() == TeamGovernance.AiMode.MODERATED) { AiProposal ap = AiProposal.fromJson(raw); if (!ap.isExpired(System.currentTimeMillis())) pl.onProposal(ap); } return; }
             if (topic.contains("/points/")) { PointListener pl = pointListener; if (pl != null && !raw.isEmpty()) pl.onPointUpdated(GroupAttentionPoint.fromJson(raw)); return; }
             Participant p = ParticipantJson.fromJson(raw);
             if (selfId.equals(p.getId())) return;
