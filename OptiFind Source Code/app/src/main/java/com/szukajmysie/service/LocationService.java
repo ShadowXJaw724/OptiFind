@@ -90,7 +90,13 @@ public class LocationService {
     }
 
     private float minDistMeters() {
-        double m = new com.szukajmysie.data.LocalProfileStore(context).getMinDistMeters();
-        return m > 0.0 ? (float) m : 35.0f;
+        com.szukajmysie.data.LocalProfileStore ps = new com.szukajmysie.data.LocalProfileStore(context);
+        double m = ps.getMinDistMeters();
+        if (m > 0.0) return (float) m;
+        String mv = ps.getCsv("move");
+        if (mv.equals("helikopter") || mv.equals("samolot")) return 500.0f;
+        if (mv.equals("auto") || mv.equals("4x4") || mv.equals("quad")) return 150.0f;
+        if (mv.equals("rower") || mv.equals("kon") || mv.equals("narty") || mv.equals("kajak") || mv.equals("statek")) return 75.0f;
+        return 35.0f;
     }
 }
