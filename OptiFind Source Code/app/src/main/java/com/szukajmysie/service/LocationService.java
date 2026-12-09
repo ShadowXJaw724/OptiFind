@@ -53,10 +53,10 @@ public class LocationService {
 
         try {
             if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 2000, 1.0f, locationListenerImpl);
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 30000L, minDistMeters(), locationListenerImpl);
             }
             if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2000, 1.0f, locationListenerImpl);
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 60000L, minDistMeters(), locationListenerImpl);
             }
 
             Location last = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER);
@@ -87,5 +87,10 @@ public class LocationService {
 
     public void setPositionListener(PositionListener listener) {
         this.positionListener = listener;
+    }
+
+    private float minDistMeters() {
+        double m = new com.szukajmysie.data.LocalProfileStore(context).getMinDistMeters();
+        return m > 0.0 ? (float) m : 35.0f;
     }
 }
