@@ -122,7 +122,8 @@ public class MainActivity extends AppCompatActivity {
                 }).show();
             });
             b.addView(bMove);
-            new android.app.AlertDialog.Builder(this).setTitle("Profil").setView(b)
+            android.widget.Button bJoin = new android.widget.Button(this); bJoin.setText("Dolacz do zespolu (URI)"); bJoin.setOnClickListener(jv -> { android.widget.EditText et = new android.widget.EditText(this); et.setHint("optifind://join?team=..."); new android.app.AlertDialog.Builder(this).setTitle("Dolacz").setView(et).setPositiveButton("OK", (d2, w2) -> { if (TeamSession.joinFromUri(et.getText().toString(), currentUser.getId(), currentUser.getName())) startActivity(new Intent(this, MapActivity.class)); }).setNegativeButton("Anuluj", null).show(); }); b.addView(bJoin);
+            new android.app.AlertDialog.Builder(this).setTitle("Profil").setView(new android.widget.ScrollView(this) {{ addView(b); }})
                 .setPositiveButton("Zapisz", (d, w) -> {
                     ps.setDisplayName(eN.getText().toString());
                     ps.setCsv("skills", eS.getText().toString());
@@ -136,7 +137,7 @@ public class MainActivity extends AppCompatActivity {
                     btnCreateTeam.setEnabled(ps.hasDisplayName());
                 }).setNegativeButton("Anuluj", null).show();
         });
-        tvUserName.setOnLongClickListener(v -> { android.widget.EditText et = new android.widget.EditText(this); et.setHint("optifind://join?team=..."); new android.app.AlertDialog.Builder(this).setTitle("Dołącz").setView(et).setPositiveButton("OK", (d, w) -> { if (TeamSession.joinFromUri(et.getText().toString(), currentUser.getId(), currentUser.getName())) startActivity(new Intent(this, MapActivity.class)); }).setNegativeButton("Anuluj", null).show(); return true; });
+
         btnCreateTeam.setEnabled(profileStore.hasDisplayName());
 
         // Restore only MainActivity's business state. Theme state is shared by
