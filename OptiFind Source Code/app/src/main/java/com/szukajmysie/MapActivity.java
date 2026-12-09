@@ -78,28 +78,28 @@ public class MapActivity extends AppCompatActivity {
             Participant p1 = new Participant("ns-1", "Marek (Rynek)");
             p1.setRole(Role.DOWODCA);
             p1.setPosition(new GeoPosition(49.6216, 20.6970, now));
-            p1.setBatteryLevel(86); p1.setConnectionState(ConnectionState.ONLINE);
+            p1.setBatteryLevel(86); p1.setConnectionState(com.szukajmysie.model.ConnectionState.ONLINE);
             p1.getSkills().add("move:pieszo"); p1.getSkills().add("koordynacja");
             participantRepository.save(p1);
 
             Participant p2 = new Participant("ns-2", "Kasia (Planty)");
             p2.setRole(Role.UCZESTNIK);
             p2.setPosition(new GeoPosition(49.6184, 20.6952, now - 45000));
-            p2.setBatteryLevel(64); p2.setConnectionState(ConnectionState.ONLINE);
+            p2.setBatteryLevel(64); p2.setConnectionState(com.szukajmysie.model.ConnectionState.ONLINE);
             p2.getSkills().add("move:rower"); p2.getSkills().add("pierwsza pomoc");
             participantRepository.save(p2);
 
             Participant p3 = new Participant("ns-3", "Tomek (Zawada)");
             p3.setRole(Role.UCZESTNIK);
             p3.setPosition(new GeoPosition(49.6038, 20.7135, now - 180000));
-            p3.setBatteryLevel(19); p3.setConnectionState(ConnectionState.ONLINE);
+            p3.setBatteryLevel(19); p3.setConnectionState(com.szukajmysie.model.ConnectionState.ONLINE);
             p3.getSkills().add("move:4x4"); p3.getSkills().add("transport");
             participantRepository.save(p3);
 
             Participant p4 = new Participant("ns-4", "Ola (Dunajec)");
             p4.setRole(Role.UCZESTNIK);
             p4.setPosition(new GeoPosition(49.6255, 20.6845, now - 420000));
-            p4.setBatteryLevel(41); p4.setConnectionState(ConnectionState.OFFLINE);
+            p4.setBatteryLevel(41); p4.setConnectionState(com.szukajmysie.model.ConnectionState.OFFLINE);
             p4.getSkills().add("move:kon"); p4.getSkills().add("zwiad");
             participantRepository.save(p4);
         }

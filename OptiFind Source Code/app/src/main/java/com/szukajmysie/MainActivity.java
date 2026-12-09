@@ -123,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
             });
             b.addView(bMove);
             android.widget.Button bJoin = new android.widget.Button(this); bJoin.setText("Dolacz do zespolu (URI)"); bJoin.setOnClickListener(jv -> { android.widget.EditText et = new android.widget.EditText(this); et.setHint("optifind://join?team=..."); new android.app.AlertDialog.Builder(this).setTitle("Dolacz").setView(et).setPositiveButton("OK", (d2, w2) -> { if (TeamSession.joinFromUri(et.getText().toString(), currentUser.getId(), currentUser.getName())) startActivity(new Intent(this, MapActivity.class)); }).setNegativeButton("Anuluj", null).show(); }); b.addView(bJoin);
-            new android.app.AlertDialog.Builder(this).setTitle("Profil").setView(new android.widget.ScrollView(this) {{ addView(b); }})
+            new android.app.AlertDialog.Builder(this).setTitle("Profil").setView(b)
                 .setPositiveButton("Zapisz", (d, w) -> {
                     ps.setDisplayName(eN.getText().toString());
                     ps.setCsv("skills", eS.getText().toString());
