@@ -42,4 +42,16 @@ public final class LocalProfileStore {
             prefs.edit().putString(KEY_NAME, clean).apply();
         }
     }
+
+    public String getCsv(String key) { return prefs.getString(key, ""); }
+    public void setCsv(String key, String csv) { prefs.edit().putString(key, csv == null ? "" : csv.trim()).apply(); }
+    public void applyTo(com.szukajmysie.model.Participant p) {
+        p.getSkills().clear(); p.getResources().clear();
+        for (String s : getCsv("skills").split(",")) if (!s.trim().isEmpty()) p.getSkills().add(s.trim());
+        String mv = getCsv("move"); if (!mv.isEmpty()) p.getSkills().add("move:" + mv);
+        for (String r : getCsv("resources").split(",")) if (!r.trim().isEmpty()) p.getResources().add(new com.szukajmysie.model.Resource(r.trim(), com.szukajmysie.model.ResourceType.INNE));
+    }
+
+    public double getMinDistMeters() { return Double.longBitsToDouble(prefs.getLong("min_dist_m", 0L)); }
+    public void setMinDistMeters(double m) { prefs.edit().putLong("min_dist_m", Double.doubleToRawLongBits(Math.max(0.0, m))).apply(); }
 }

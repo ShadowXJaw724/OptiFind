@@ -278,5 +278,16 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
-}
 
+    private void pickMinDist(LocalProfileStore ps) {
+        String[] dOpts = {"Auto", "20 m", "50 m", "150 m", "500 m", "wlasny..."};
+        double[] dVals = {0, 20, 50, 150, 500};
+        new android.app.AlertDialog.Builder(this).setTitle("Prog dystansu").setItems(dOpts, (d, i) -> {
+            if (i < dVals.length) { ps.setMinDistMeters(dVals[i]); return; }
+            android.widget.EditText et = new android.widget.EditText(this);
+            et.setHint("metry (0 = auto)");
+            new android.app.AlertDialog.Builder(this).setTitle("Wlasny prog (m)").setView(et)
+                .setPositiveButton("OK", (d2, w2) -> { try { ps.setMinDistMeters(Double.parseDouble(et.getText().toString().trim())); } catch (Exception ignored) {} }).show();
+        }).show();
+    }
+}
