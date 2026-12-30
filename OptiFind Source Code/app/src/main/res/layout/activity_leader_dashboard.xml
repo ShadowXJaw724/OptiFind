@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Panel Lidera (Firebase)"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp"/>
+
+        <Button android:id="@+id/btn_manage_map_points" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Wyznacz miejsca szczególne na mapie" android:backgroundTint="#1E88E5" android:layout_marginBottom="12dp"/>
+<Button
+            android:id="@+id/btn_assembly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Zbiorka (wszyscy)"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_move"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ruszajcie (wszyscy)"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_stop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="STOP (wszyscy)"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="UWAGA (wszyscy)"
+            android:layout_marginBottom="16dp"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="#CCCCCC"
+            android:layout_marginBottom="16dp"/>
+
+        <Button
+            android:id="@+id/btn_task_medic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Zadanie dla Medyka (Smart)"
+            android:backgroundTint="#E53935"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_sms_single"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SMS do pojedynczego"
+            android:layout_marginBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btn_mms_selected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="MMS (obraz) do wybranych"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:id="@+id/tv_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Status: Gotowy"
+            android:textColor="#0066CC"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Odpowiedzi od uczestnikow:"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:id="@+id/tv_responses"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Brak odpowiedzi..."
+            android:background="#F5F5F5"
+            android:padding="12dp"
+            android:minHeight="100dp"
+            android:textColor="#333333"/>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://android.com"
+    xmlns:app="http://android.com"
+    android:id="@+id/leaderPointRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background_light"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Wyznaczanie Miejsc Szczególnych (Lider)"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLeaderPointHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Dotknij dowolnego miejsca na mapie, aby ustawić współrzędne:"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <org.osmdroid.views.MapView
+            android:id="@+id/pickerMapView"
+            android:layout_width="match_parent"
+            android:layout_height="230dp"
+            android:layout_marginTop="10dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPointLat"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Lat"
+                android:inputType="numberDecimal|numberSigned"
+                android:text="52.229700" />
+
+            <EditText
+                android:id="@+id/etPointLon"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:hint="Lon"
+                android:inputType="numberDecimal|numberSigned"
+                android:text="21.012200" />
+
+            <Button
+                android:id="@+id/btnUseMyGps"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="Mój GPS" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Kategoria miejsca:"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spPointType"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <Spinner
+            android:id="@+id/spTargetParticipant"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp"
+            android:visibility="gone" />
+
+        <EditText
+            android:id="@+id/etPointTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:hint="Tytuł punktu (np. Zbiórka / Miejsce zdarzenia)" />
+
+        <EditText
+            android:id="@+id/etPointDesc"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:hint="Opis / instrukcje dla zespołu" />
+
+        <Button
+            android:id="@+id/btnSaveMapPoint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Zapisz i opublikuj punkt na mapie" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Aktywne punkty szczególne (dotknij, aby usunąć):"
+            android:textStyle="bold" />
+
+        <ListView
+            android:id="@+id/lvTeamMapPoints"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="6dp" />
+    </LinearLayout>
+</ScrollView>
