@@ -386,7 +386,19 @@ style="@style/Widget.Material3.Button"
                     app:iconGravity="textStart"
                     app:iconPadding="8dp" />
 
-                <com.google.android.material.button.MaterialButton
+                                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLeaderDashboard"
+                    style="@style/Widget.Material3.Button"
+                    android:tag="theme_primary_button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:paddingVertical="12dp"
+                    android:text="Panel dowódcy - komunikacja z uczestnikami"
+                    android:textSize="15sp"
+                    app:cornerRadius="12dp" />
+
+<com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOpenMap"
                     style="@style/Widget.Material3.Button.TonalButton"
                     android:tag="theme_tonal_button"

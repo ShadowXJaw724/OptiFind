@@ -63,6 +63,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Pokaż każdego" />
+                <Button
+                    android:id="@+id/btnAddMapPoint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Wyznacz miejsce (Lider)" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
